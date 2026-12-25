@@ -5,26 +5,30 @@ import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/fir
 let allData = [];
 let filteredData = [];
 
+// ================= USER CHECK =================
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    document.getElementById("userRole").innerText = user.displayName || "Operator";
+    document.getElementById("userRole").innerText = user.displayName || user.email || "Operator";
     initReport();
   } else {
     window.location.href = "index.html";
   }
 });
 
+// ================= LOGOUT =================
 document.getElementById("logout").onclick = async () => {
   await signOut(auth);
   window.location.href = "index.html";
 };
 
+// ================= INIT =================
 async function initReport() {
   await loadAllData();
   populateFilters();
   resetStats();
 }
 
+// ================= LOAD DATA =================
 async function loadAllData() {
   try {
     const snapshot = await getDocs(query(collection(db, "markers"), orderBy("createdAt", "desc")));
@@ -38,6 +42,7 @@ async function loadAllData() {
   }
 }
 
+// ================= POPULATE FILTERS =================
 function populateFilters() {
   const fields = [
     { id: "filterMonth", key: "month" },
@@ -58,6 +63,7 @@ function populateFilters() {
   });
 }
 
+// ================= APPLY FILTERS =================
 window.applyFilters = function () {
   const fMonth = document.getElementById("filterMonth").value;
   const fOperator = document.getElementById("filterOperator").value;
@@ -83,6 +89,7 @@ window.applyFilters = function () {
   renderReport();
 };
 
+// ================= CLEAR FILTERS =================
 window.clearFilters = function () {
   ["filterMonth","filterOperator","filterBuyer","filterStyle",
    "filterItem","filterColour","filterFloor","filterTable"].forEach(id => {
@@ -94,6 +101,7 @@ window.clearFilters = function () {
   resetStats();
 };
 
+// ================= RESET STATS =================
 function resetStats() {
   document.getElementById("statEntries").innerText = 0;
   document.getElementById("statPcs").innerText = 0;
@@ -101,6 +109,7 @@ function resetStats() {
   document.getElementById("statSaveOver").innerText = 0;
 }
 
+// ================= RENDER REPORT =================
 function renderReport() {
   const tbody = document.getElementById("reportTable");
   tbody.innerHTML = "";
@@ -153,6 +162,7 @@ function renderReport() {
   tbody.innerHTML = html;
 }
 
+// ================= EXPORT PDF =================
 window.exportReportPDF = function () {
   if (filteredData.length === 0) {
     showToast("Apply filters first to export", "error");
@@ -176,31 +186,88 @@ window.exportReportPDF = function () {
   doc.text("Generated: " + new Date().toLocaleString("en-US"), 14, 34);
 
   const body = filteredData.map(p => [
-    p.date || "", p.month || "", p.operatorName || "", p.srFull || "",
-    p.buyerName || "", p.styleNo || "", p.itemName || "", p.colour || "",
-    p.batch || "", p.floor || "", p.tableNo || "", p.ratio || "",
-    p.markerPcs || 0, p.gsm || 0, p.dia || 0, p.length || 0,
+    p.date || "",
+    p.month || "",
+    p.operatorName || "",
+    p.srFull || "",
+    p.buyerName || "",
+    p.styleNo || "",
+    p.itemName || "",
+    p.colour || "",
+    p.batch || "",
+    p.floor || "",
+    p.tableNo || "",
+    p.ratio || "",
+    p.markerPcs || 0,
+    p.gsm || 0,
+    p.dia || 0,
+    p.length || 0,
     (p.markerEfficiency || 0) + (p.markerEfficiency ? "%" : ""),
     (p.bookingEfficiency || 0) + (p.bookingEfficiency ? "%" : ""),
-    p.markerConsumption || 0, p.bookingConsumption || 0,
-    p.saveOver || 0, p.remarks || ""
+    p.markerConsumption || 0,
+    p.bookingConsumption || 0,
+    p.saveOver || 0,
+    p.remarks || ""
   ]);
 
   doc.autoTable({
-    head: [["DATE","MONTH","NAME","S/R","BUYER","STYLE","ITEM","COLOUR","BATCH",
-            "FLOOR","TABLE","RATIO","MARKER PCS","GSM","DIA","LENGTH",
-            "MARKER EFF","BOOKING EFF","MARKER CONS","BOOKING CONS","SAVE/OVER","REMARKS"]],
+    head: [[
+      "DATE", "MONTH", "NAME", "S/R", "BUYER", "STYLE", "ITEM", "COLOUR",
+      "BATCH", "FLOOR", "TABLE", "RATIO", "MARKER PCS", "GSM", "DIA",
+      "LENGTH", "MARKER EFF", "BOOKING EFF", "MARKER CONS",
+      "BOOKING CONS", "SAVE/OVER", "REMARKS"
+    ]],
     body: body,
     startY: 40,
-    styles: { fontSize: 7, cellPadding: 1.5, lineColor: [0, 0, 0], lineWidth: 0.1 },
-    headStyles: { fillColor: [198, 224, 180], textColor: 0, fontStyle: "bold", fontSize: 7 },
+    styles: {
+      fontSize: 7,
+      cellPadding: 1.5,
+      lineColor: [0, 0, 0],
+      lineWidth: 0.1,
+      valign: "middle",
+      overflow: "linebreak"
+    },
+    headStyles: {
+      fillColor: [198, 224, 180],
+      textColor: 0,
+      fontStyle: "bold",
+      fontSize: 7,
+      halign: "center"
+    },
     alternateRowStyles: { fillColor: [245, 245, 245] },
-    margin: { left: 5, right: 5 }
+    columnStyles: {
+      0: { cellWidth: 16 },  // DATE
+      1: { cellWidth: 12 },  // MONTH
+      2: { cellWidth: 16 },  // NAME
+      3: { cellWidth: 26 },  // S/R
+      4: { cellWidth: 18 },  // BUYER
+      5: { cellWidth: 18 },  // STYLE
+      6: { cellWidth: 15 },  // ITEM
+      7: { cellWidth: 15 },  // COLOUR
+      8: { cellWidth: 14 },  // BATCH
+      9: { cellWidth: 22 },  // FLOOR
+      10: { cellWidth: 10 }, // TABLE
+      11: { cellWidth: 32 }, // RATIO
+      12: { cellWidth: 12 }, // MARKER PCS
+      13: { cellWidth: 10 }, // GSM
+      14: { cellWidth: 10 }, // DIA
+      15: { cellWidth: 12 }, // LENGTH
+      16: { cellWidth: 16 }, // MARKER EFF
+      17: { cellWidth: 16 }, // BOOKING EFF
+      18: { cellWidth: 16 }, // MARKER CONS
+      19: { cellWidth: 17 }, // BOOKING CONS
+      20: { cellWidth: 14 }, // SAVE/OVER
+      21: { cellWidth: 18 }  // REMARKS
+    },
+    margin: { left: 5, right: 5 },
+    tableWidth: "auto"
   });
 
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
-    doc.setPage(i); doc.setFontSize(9); doc.setTextColor(150, 150, 150);
+    doc.setPage(i);
+    doc.setFontSize(9);
+    doc.setTextColor(150, 150, 150);
     doc.text(`Page ${i} of ${pageCount}`, 14, doc.internal.pageSize.height - 10);
   }
 
