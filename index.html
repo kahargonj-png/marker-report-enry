@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>G.M.S Textiles - Part Entry ERP</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  #loginBox {
+    min-height: 100vh; background: #0a0a0a;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .login-wrapper { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; }
+  .login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 40px; }
+  .login-brand svg { width: 28px; height: 28px; fill: #4d8aea; }
+  .login-brand span { font-size: 26px; font-weight: 700; color: #4d8aea; letter-spacing: -0.5px; }
+  .login-input {
+    width: 100%; padding: 16px 20px; border-radius: 28px;
+    border: 1px solid #2a2b30; background: transparent;
+    color: #fff; font-size: 15px; outline: none;
+    margin-bottom: 14px; transition: border-color 0.2s;
+  }
+  .login-input::placeholder { color: #6b6c72; }
+  .login-input:focus { border-color: #4d8aea; }
+  .password-wrap { position: relative; width: 100%; margin-bottom: 14px; }
+  .password-wrap .login-input { margin-bottom: 0; padding-right: 50px; }
+  .eye-icon { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; fill: #8e8f96; cursor: pointer; }
+  .terms-text { font-size: 12px; color: #9e9ea4; margin: 14px 0 18px; line-height: 1.5; align-self: flex-start; }
+  .terms-text a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .action-links { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 20px; }
+  .action-links button { color: #4d8aea; background: none; border: none; cursor: pointer; font-size: 13px; padding: 0; font-family: inherit; }
+  .action-links button:hover { text-decoration: underline; }
+  .login-btn-main {
+    width: 100%; padding: 14px; border-radius: 28px; border: none;
+    background: #4d8aea; color: #fff; font-size: 16px; font-weight: 500;
+    cursor: pointer; margin-bottom: 22px; transition: background-color 0.2s;
+  }
+  .login-btn-main:hover { background: #3b75d4; }
+  .oauth-links { font-size: 13px; color: #5b5c62; display: flex; gap: 14px; align-items: center; }
+  .oauth-links button { color: #fff; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; background: none; border: none; font-size: 13px; font-family: inherit; padding: 0; }
+  #loginMessage { width: 100%; min-height: 20px; margin-bottom: 10px; text-align: center; font-size: 13px; color: #ff6b6b; }
+
+  /* ===== MULTI-SELECT DROPDOWN (TAG STYLE) ===== */
+  .multi-select {
+    position: relative;
+    width: 100%;
+  }
+
+  .multi-select-display {
+    width: 100%;
+    height: 44px;
+    padding: 0 36px 0 12px;
+    background: #121316;
+    border: 1px solid #2a2b30;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  .multi-select-display:hover { border-color: #3b75d4; }
+
+  .multi-select-display.open {
+    border-color: #4d8aea;
+    box-shadow: 0 0 0 3px rgba(77, 138, 234, 0.15);
+  }
+
+  .multi-select-display .placeholder {
+    color: #6b6c72;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .multi-select-display::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8f96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-size: contain;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  .multi-select-display.open::after {
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  /* Tag chips */
+  .multi-select-display .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    background: #2ecc71;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .multi-select-display .chip-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    background: #3a3b40;
+    color: #b8b8d0;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Dropdown Panel */
+  .multi-select-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    background: #1a1b1f;
+    border: 1px solid #2a2b30;
+    border-radius: 10px;
+    padding: 10px;
+    z-index: 500;
+    max-height: 280px;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    width: 280px;
+    max-width: 90vw;
+  }
+  .multi-select-panel.open { display: block; }
+  .multi-select-panel label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    color: #d1d1d6;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin: 0;
+  }
+  .multi-select-panel label:hover {
+    background: #232429;
+    color: #fff;
+  }
+  .multi-select-panel input[type="checkbox"] { display: none; }
+  .multi-select-panel .cb-box {
+    width: 18px; height: 18px;
+    border: 2px solid #3a3b40;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .multi-select-panel input[type="checkbox"]:checked ~ .cb-box {
+    background: #2ecc71;
+    border-color: #2ecc71;
+  }
+  .multi-select-panel input[type="checkbox"]:checked ~ .cb-box::after {
+    content: "✓";
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .multi-select-panel input[type="checkbox"]:checked ~ .cb-text {
+    color: #2ecc71;
+    font-weight: 600;
+  }
+  .multi-select-panel .panel-footer {
+    display: flex;
+    gap: 8px;
+    padding: 10px 4px 4px;
+    border-top: 1px solid #2a2b30;
+    margin-top: 8px;
+  }
+  .multi-select-panel .panel-footer button {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .multi-select-panel .panel-footer .btn-clear { background: #2a2b30; color: #b8b8d0; }
+  .multi-select-panel .panel-footer .btn-clear:hover { background: #3a3b40; }
+  .multi-select-panel .panel-footer .btn-done { background: #4d8aea; color: #fff; }
+  .multi-select-panel .panel-footer .btn-done:hover { background: #3b75d4; }
+</style>
+</head>
+
+<body>
+
+<div id="loadingScreen" style="position:fixed; inset:0; background:#0a0a0a; display:flex; align-items:center; justify-content:center; z-index:9999;">
+  <div style="color:#4d8aea; font-size:16px; letter-spacing:1px;">Loading...</div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginBox" style="display:none;">
+  <div class="login-wrapper">
+    <div class="login-brand">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+      <span>G.M.S Textiles</span>
+    </div>
+    <input type="email" id="loginEmail" class="login-input" placeholder="Phone number / email address">
+    <div class="password-wrap">
+      <input type="password" id="loginPassword" class="login-input" placeholder="Password">
+      <svg class="eye-icon" id="togglePassword" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+    </div>
+    <div class="terms-text">
+      By signing up or logging in, you consent to GMS Textile's
+      <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.
+    </div>
+    <div id="loginMessage"></div>
+    <div class="action-links">
+      <button id="forgotPassword">Forgot password?</button>
+      <button id="signupBtn">Sign up</button>
+    </div>
+    <button class="login-btn-main" id="emailLogin">Log in</button>
+    <div class="oauth-links">
+      <button id="googleLogin">Log in with Google</button>
+      <span>|</span>
+      <button id="appleLogin">Login with Apple</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div id="dashboard" style="display:none;">
+
+  <div class="overlay" id="overlay" onclick="closeSidebarMobile()"></div>
+  <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">☰</button>
+  
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">PART <span>ENTRY</span></div>
+    <nav class="sidebar-nav">
+      <a data-section="dashboard" class="active"> Dashboard</a>
+      <a data-section="entry">➕ New Entry</a>
+      <a data-section="list">Part List</a>
+      <a href="excess.html">✂️ Excess Cutting</a>
+      <a href="report.html"> Reports</a>
+       <a class="has-submenu" onclick="toggleSubmenu(this)">
+        Marker <span class="arrow">▶</span>
+      </a>
+      <div class="submenu" id="markerSubmenu">
+        <a href="marker-entry.html">Marker Entry</a>
+        <a href="marker-view.html">View Data</a>
+        <a href="marker-report.html">Marker Report</a>
+      </div>
+
+      <a href="settings.html">Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user"><span id="userRole">Operator</span></div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">👤 <span id="userRole">Operator</span></div>
+      <button id="logout">Logout</button>
+    </div>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <section id="section-dashboard" class="section active">
+      <div class="topbar"><h1>Dashboard</h1></div>
+      <div class="cards">
+        <div class="card"><h3>Total Part</h3><h2 id="totalPart">0</h2></div>
+        <div class="card"><h3>Total Order Qty</h3><h2 id="totalQty">0</h2></div>
+        <div class="card"><h3>User</h3><h2 id="userRole2">Operator</h2></div>
+      </div>
+      <div class="entry buyer-table">
+        <h2>Buyer-wise Summary</h2>
+        <table>
+          <thead><tr><th>Buyer</th><th>Total Entries</th><th>Total Order Qty</th></tr></thead>
+          <tbody id="buyerSummary"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NEW ENTRY -->
+    <section id="section-entry" class="section">
+      <div class="topbar"><h1>New Part Entry</h1></div>
+      <div class="entry">
+        <h2>Enter Part Information</h2>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label>Part Name</label>
+            <input id="partName" placeholder="Enter part name">
+          </div>
+
+          <div class="form-group">
+            <label>Buyer Name</label>
+            <input id="buyerName" placeholder="Enter buyer name">
+          </div>
+
+          <div class="form-group">
+            <label>Style No</label>
+            <input id="styleNo" placeholder="Enter style no">
+          </div>
+
+          <div class="form-group">
+            <label>Style name</label>
+            <input id="poNo" placeholder="Enter PO no">
+          </div>
+
+          <div class="form-group">
+            <label>Table No</label>
+            <select id="orderQty">
+              <option value="">Select Table</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Color</label>
+            <input id="color" placeholder="Enter color">
+          </div>
+
+          <div class="form-group">
+            <label>Delivery Date</label>
+            <input id="deliveryDate" type="date">
+          </div>
+
+          <!-- PRINT (form-row এর ভেতরে, বাকি ইনপুটের মতো ছোট) -->
+          <div class="form-group">
+            <label>Print</label>
+            <div class="multi-select" id="printMulti">
+              <div class="multi-select-display" id="printDisplay" onclick="toggleMultiSelect('print')">
+                <span class="placeholder">Select Print...</span>
+              </div>
+              <div class="multi-select-panel" id="printPanel">
+                <label><input type="checkbox" class="print-cb" value="Solid"><span class="cb-box"></span><span class="cb-text">Solid</span></label>
+                <label><input type="checkbox" class="print-cb" value="Back"><span class="cb-box"></span><span class="cb-text">Back</span></label>
+                <label><input type="checkbox" class="print-cb" value="Front"><span class="cb-box"></span><span class="cb-text">Front</span></label>
+                <label><input type="checkbox" class="print-cb" value="Sleeve Left"><span class="cb-box"></span><span class="cb-text">Sleeve Left</span></label>
+                <label><input type="checkbox" class="print-cb" value="Sleeve Right"><span class="cb-box"></span><span class="cb-text">Sleeve Right</span></label>
+                <label><input type="checkbox" class="print-cb" value="Sleeve Pnl"><span class="cb-box"></span><span class="cb-text">Sleeve Pnl</span></label>
+                <label><input type="checkbox" class="print-cb" value="Pocket"><span class="cb-box"></span><span class="cb-text">Pocket</span></label>
+                <label><input type="checkbox" class="print-cb" value="Front Left"><span class="cb-box"></span><span class="cb-text">Front Left</span></label>
+                <label><input type="checkbox" class="print-cb" value="Front Right"><span class="cb-box"></span><span class="cb-text">Front Right</span></label>
+                <div class="panel-footer">
+                  <button type="button" class="btn-clear" onclick="clearMultiSelect('print', event)">Clear All</button>
+                  <button type="button" class="btn-done" onclick="closeMultiSelect('print', event)">Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EMBROIDERY (form-row এর ভেতরে, বাকি ইনপুটের মতো ছোট) -->
+          <div class="form-group">
+            <label>Embroidery</label>
+            <div class="multi-select" id="embroideryMulti">
+              <div class="multi-select-display" id="embroideryDisplay" onclick="toggleMultiSelect('embroidery')">
+                <span class="placeholder">Select Embroidery...</span>
+              </div>
+              <div class="multi-select-panel" id="embroideryPanel">
+                <label><input type="checkbox" class="embroidery-cb" value="Solid"><span class="cb-box"></span><span class="cb-text">Solid</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Back"><span class="cb-box"></span><span class="cb-text">Back</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Front"><span class="cb-box"></span><span class="cb-text">Front</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Sleeve Left"><span class="cb-box"></span><span class="cb-text">Sleeve Left</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Sleeve Right"><span class="cb-box"></span><span class="cb-text">Sleeve Right</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Sleeve Pnl"><span class="cb-box"></span><span class="cb-text">Sleeve Pnl</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Pocket"><span class="cb-box"></span><span class="cb-text">Pocket</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Front Left"><span class="cb-box"></span><span class="cb-text">Front Left</span></label>
+                <label><input type="checkbox" class="embroidery-cb" value="Front Right"><span class="cb-box"></span><span class="cb-text">Front Right</span></label>
+                <div class="panel-footer">
+                  <button type="button" class="btn-clear" onclick="clearMultiSelect('embroidery', event)">Clear All</button>
+                  <button type="button" class="btn-done" onclick="closeMultiSelect('embroidery', event)">Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <button id="savePart"> Save Part</button>
+        <button id="cancelEdit" style="display:none;">Cancel Edit</button>
+      </div>
+    </section>
+
+    <!-- PART LIST -->
+    <section id="section-list" class="section">
+      <div class="topbar"><h1>Part List</h1></div>
+      <div class="entry">
+        <div class="list-toolbar">
+          <div class="search-wrap">
+            <input id="searchBox" placeholder="Search Part / Buyer / Style...">
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th><th>Buyer</th><th>Style</th><th>Style name</th><th>Table No</th>
+              <th>Color</th><th>Print</th><th>Embroidery</th>
+              <th>Delivery</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="partTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module" src="app.js"></script>
+
+<script>
+  // ===== LOGIN HELPERS =====
+  document.getElementById('togglePassword').addEventListener('click', () => {
+    const pwd = document.getElementById('loginPassword');
+    pwd.type = pwd.type === 'password' ? 'text' : 'password';
+  });
+  document.getElementById('forgotPassword').addEventListener('click', () => {
+    const msg = document.getElementById('loginMessage');
+    msg.textContent = 'Please contact your administrator.';
+    msg.style.color = '#f39c12';
+  });
+  document.getElementById('signupBtn').addEventListener('click', () => {
+    const msg = document.getElementById('loginMessage');
+    msg.textContent = 'Sign up is disabled. Contact admin.';
+    msg.style.color = '#f39c12';
+  });
+  document.getElementById('appleLogin').addEventListener('click', () => {
+    const msg = document.getElementById('loginMessage');
+    msg.textContent = 'Apple login not available.';
+    msg.style.color = '#f39c12';
+  });
+
+  // ===== MULTI-SELECT DROPDOWN =====
+  window.toggleMultiSelect = function (type) {
+    const panel = document.getElementById(type + "Panel");
+    const display = document.getElementById(type + "Display");
+    const isOpen = panel.classList.contains("open");
+
+    document.querySelectorAll(".multi-select-panel").forEach(p => p.classList.remove("open"));
+    document.querySelectorAll(".multi-select-display").forEach(d => d.classList.remove("open"));
+
+    if (!isOpen) {
+      panel.classList.add("open");
+      display.classList.add("open");
+    }
+  };
+
+  window.closeMultiSelect = function (type, e) {
+    if (e) e.stopPropagation();
+    document.getElementById(type + "Panel").classList.remove("open");
+    document.getElementById(type + "Display").classList.remove("open");
+  };
+
+  window.clearMultiSelect = function (type, e) {
+    if (e) e.stopPropagation();
+    document.querySelectorAll("." + type + "-cb").forEach(cb => cb.checked = false);
+    updateMultiSelectDisplay(type);
+  };
+
+  window.updateMultiSelectDisplay = function (type) {
+    const checked = document.querySelectorAll("." + type + "-cb:checked");
+    const values = [];
+    checked.forEach(cb => values.push(cb.value));
+    const display = document.getElementById(type + "Display");
+    const label = type === "print" ? "Print" : "Embroidery";
+
+    if (values.length === 0) {
+      display.innerHTML = `<span class="placeholder">Select ${label}...</span>`;
+      return;
+    }
+
+    let html = "";
+    const maxShow = 1;
+
+    if (values.length <= maxShow) {
+      html = values.map(v => `<span class="chip">${v}</span>`).join("");
+    } else {
+      const shown = values.slice(0, maxShow);
+      const remaining = values.length - maxShow;
+      html = shown.map(v => `<span class="chip">${v}</span>`).join("") +
+             `<span class="chip-count">+${remaining}</span>`;
+    }
+
+    display.innerHTML = html;
+  };
+
+  document.querySelectorAll(".multi-select-panel label").forEach(label => {
+    label.addEventListener("click", (e) => {
+      e.stopPropagation();
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".multi-select")) {
+      document.querySelectorAll(".multi-select-panel").forEach(p => p.classList.remove("open"));
+      document.querySelectorAll(".multi-select-display").forEach(d => d.classList.remove("open"));
+    }
+  });
+
+  document.querySelectorAll(".print-cb").forEach(cb => {
+    cb.addEventListener("change", () => updateMultiSelectDisplay("print"));
+  });
+  document.querySelectorAll(".embroidery-cb").forEach(cb => {
+    cb.addEventListener("change", () => updateMultiSelectDisplay("embroidery"));
+  });
+
+  // ===== SECTION SWITCH =====
+  function showSection(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    document.querySelectorAll('.sidebar-nav a').forEach(a => {
+      if (a.dataset.section) a.classList.toggle('active', a.dataset.section === name);
+      else a.classList.remove('active');
+    });
+    if (window.innerWidth <= 900) closeSidebarMobile();
+  }
+  window.showSection = showSection;
+
+  document.querySelectorAll('.sidebar-nav a[data-section]').forEach(a => {
+    a.addEventListener('click', () => showSection(a.dataset.section));
+  });
+
+  // ===== SIDEBAR =====
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) {
+      sidebar.classList.toggle('open'); overlay.classList.toggle('active');
+    } else {
+      sidebar.classList.toggle('hidden'); main.classList.toggle('full'); btn.classList.toggle('shifted');
+    }
+  }
+  window.toggleSidebar = toggleSidebar;
+
+  function closeSidebarMobile() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+  window.closeSidebarMobile = closeSidebarMobile;
+
+  window.addEventListener('resize', () => {
+    const sidebar = document.getElementById('sidebar');
+    const main = document.getElementById('mainContent');
+    const btn = document.getElementById('toggleBtn');
+    const overlay = document.getElementById('overlay');
+    if (window.innerWidth <= 900) {
+      sidebar.classList.remove('hidden'); main.classList.remove('full'); btn.classList.remove('shifted'); overlay.classList.remove('active');
+    } else {
+      sidebar.classList.remove('open'); overlay.classList.remove('active');
+    }
+  });
+
+  // ===== TOAST =====
+  function showToast(message, type = 'success') {
+    let container = document.getElementById('toastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'toastContainer';
+      document.body.appendChild(container);
+    }
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+    toast.innerHTML = `<span class="toast-icon">${type === 'success' ? '✅' : '⚠️'}</span><span class="toast-msg">${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 3000);
+  }
+  window.showToast = showToast;
+
+  const logoutBtn = document.getElementById('logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      setTimeout(() => { window.location.href = 'index.html'; }, 800);
+    }, true);
+  }
+
+  setInterval(() => {
+    const src = document.getElementById('userRole');
+    const dst = document.getElementById('userRole2');
+    if (src && dst && dst.innerText !== src.innerText) dst.innerText = src.innerText;
+  }, 500);
+
+  setInterval(() => {
+    const srcBody = document.getElementById('partTable');
+    const dstBody = document.getElementById('buyerSummary');
+    if (!srcBody || !dstBody) return;
+    const rows = srcBody.querySelectorAll('tr');
+    const buyers = {};
+    rows.forEach(row => {
+      const cells = row.querySelectorAll('td');
+      if (cells.length < 9) return;
+      const buyer = cells[1].innerText.trim() || 'Unknown';
+      const qty = Number(cells[4].innerText) || 0;
+      if (!buyers[buyer]) buyers[buyer] = { entries: 0, qty: 0 };
+      buyers[buyer].entries += 1;
+      buyers[buyer].qty += qty;
+    });
+    const buyerList = Object.entries(buyers).sort((a, b) => b[1].qty - a[1].qty);
+    if (buyerList.length === 0) {
+      dstBody.innerHTML = '<tr><td colspan="3" style="color:#6b6c72; padding:20px;">No data available</td></tr>';
+      return;
+    }
+    const html = buyerList.map(([name, data]) => `<tr><td>${name}</td><td>${data.entries}</td><td class="qty-cell">${data.qty}</td></tr>`).join('');
+    if (dstBody.innerHTML !== html) dstBody.innerHTML = html;
+  }, 1000);
+</script>
+
+</body>
+</html>
