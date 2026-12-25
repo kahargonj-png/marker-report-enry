@@ -650,3 +650,14 @@ table th:nth-child(13), table td:nth-child(13) {
   min-width: 180px;
   white-space: nowrap;
 }
+
+
+
+/* টেবিলে Floor ও Ratio কলাম চওড়া + এক লাইনে */
+table th:nth-child(8), table td:nth-child(8),
+table th:nth-child(10), table td:nth-child(10),
+table th:nth-child(11), table td:nth-child(11),
+table th:nth-child(13), table td:nth-child(13) {
+  min-width: 130px;
+  white-space: nowrap;
+}
