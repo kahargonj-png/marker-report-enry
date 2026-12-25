@@ -646,4 +646,7 @@ select option {
   }
 }
 
-
+table th:nth-child(13), table td:nth-child(13) {
+  min-width: 180px;
+  white-space: nowrap;
+}
