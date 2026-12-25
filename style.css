@@ -661,3 +661,9 @@ table th:nth-child(13), table td:nth-child(13) {
   min-width: 130px;
   white-space: nowrap;
 }
+
+/* View Data টেবিলে S/R (5th) ও Ratio (13th) এক লাইনে */
+#markerTable td:nth-child(5),
+#markerTable td:nth-child(13) {
+  white-space: nowrap;
+}
