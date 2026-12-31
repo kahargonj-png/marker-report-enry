@@ -5,44 +5,41 @@ import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/fir
 let allData = [];
 let filteredData = [];
 
-// ================= USER CHECK =================
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    document.getElementById("userRole").innerText = user.displayName || user.email || "Operator";
+    document.getElementById("userRole").innerText = user.displayName || user.email || "OPERATOR";
     initReport();
   } else {
     window.location.href = "index.html";
   }
 });
 
-// ================= LOGOUT =================
 document.getElementById("logout").onclick = async () => {
   await signOut(auth);
   window.location.href = "index.html";
 };
 
-// ================= INIT =================
 async function initReport() {
   await loadAllData();
   populateFilters();
   resetStats();
 }
 
-// ================= LOAD DATA =================
 async function loadAllData() {
   try {
-    const snapshot = await getDocs(query(collection(db, "markers"), orderBy("createdAt", "desc")));
+    const snapshot = await getDocs(
+      query(collection(db, "markers"), orderBy("createdAt", "asc"))
+    );
     allData = [];
     snapshot.forEach((docSnap) => {
       allData.push({ id: docSnap.id, ...docSnap.data() });
     });
   } catch (err) {
     console.error(err);
-    showToast("Failed to load data", "error");
+    showToast("FAILED TO LOAD DATA", "error");
   }
 }
 
-// ================= POPULATE FILTERS =================
 function populateFilters() {
   const fields = [
     { id: "filterMonth", key: "month" },
@@ -57,13 +54,12 @@ function populateFilters() {
 
   fields.forEach(({ id, key }) => {
     const sel = document.getElementById(id);
-    const values = [...new Set(allData.map(i => (i[key] || "").toString().trim()).filter(Boolean))].sort();
-    sel.innerHTML = `<option value="">All</option>` +
+    const values = [...new Set(allData.map(i => (i[key] || "").toString().trim().toUpperCase()).filter(Boolean))].sort();
+    sel.innerHTML = `<option value="">ALL</option>` +
       values.map(v => `<option value="${v}">${v}</option>`).join("");
   });
 }
 
-// ================= APPLY FILTERS =================
 window.applyFilters = function () {
   const fMonth = document.getElementById("filterMonth").value;
   const fOperator = document.getElementById("filterOperator").value;
@@ -75,21 +71,20 @@ window.applyFilters = function () {
   const fTable = document.getElementById("filterTable").value;
 
   filteredData = allData.filter((p) => {
-    if (fMonth && (p.month || "").toString().trim() !== fMonth) return false;
-    if (fOperator && (p.operatorName || "").toString().trim() !== fOperator) return false;
-    if (fBuyer && (p.buyerName || "").toString().trim() !== fBuyer) return false;
-    if (fStyle && (p.styleNo || "").toString().trim() !== fStyle) return false;
-    if (fItem && (p.itemName || "").toString().trim() !== fItem) return false;
-    if (fColour && (p.colour || "").toString().trim() !== fColour) return false;
-    if (fFloor && (p.floor || "").toString().trim() !== fFloor) return false;
-    if (fTable && (p.tableNo || "").toString().trim() !== fTable) return false;
+    if (fMonth && (p.month || "").toString().trim().toUpperCase() !== fMonth) return false;
+    if (fOperator && (p.operatorName || "").toString().trim().toUpperCase() !== fOperator) return false;
+    if (fBuyer && (p.buyerName || "").toString().trim().toUpperCase() !== fBuyer) return false;
+    if (fStyle && (p.styleNo || "").toString().trim().toUpperCase() !== fStyle) return false;
+    if (fItem && (p.itemName || "").toString().trim().toUpperCase() !== fItem) return false;
+    if (fColour && (p.colour || "").toString().trim().toUpperCase() !== fColour) return false;
+    if (fFloor && (p.floor || "").toString().trim().toUpperCase() !== fFloor) return false;
+    if (fTable && (p.tableNo || "").toString().trim().toUpperCase() !== fTable) return false;
     return true;
   });
 
   renderReport();
 };
 
-// ================= CLEAR FILTERS =================
 window.clearFilters = function () {
   ["filterMonth","filterOperator","filterBuyer","filterStyle",
    "filterItem","filterColour","filterFloor","filterTable"].forEach(id => {
@@ -97,11 +92,10 @@ window.clearFilters = function () {
   });
   filteredData = [];
   document.getElementById("reportTable").innerHTML =
-    '<tr><td colspan="22" style="padding:40px; text-align:center;">Select filters and click Apply Filters</td></tr>';
+    '<tr><td colspan="22" style="padding:40px; text-align:center;">SELECT FILTERS AND CLICK APPLY FILTERS</td></tr>';
   resetStats();
 };
 
-// ================= RESET STATS =================
 function resetStats() {
   document.getElementById("statEntries").innerText = 0;
   document.getElementById("statPcs").innerText = 0;
@@ -109,13 +103,12 @@ function resetStats() {
   document.getElementById("statSaveOver").innerText = 0;
 }
 
-// ================= RENDER REPORT =================
 function renderReport() {
   const tbody = document.getElementById("reportTable");
   tbody.innerHTML = "";
 
   if (filteredData.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="22" style="padding:40px; text-align:center;">No data found for selected filters</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="22" style="padding:40px; text-align:center;">NO DATA FOUND FOR SELECTED FILTERS</td></tr>';
     resetStats();
     return;
   }
@@ -135,17 +128,17 @@ function renderReport() {
     html += `
       <tr>
         <td>${p.date || ""}</td>
-        <td>${p.month || ""}</td>
-        <td>${p.operatorName || ""}</td>
-        <td>${p.srFull || ""}</td>
-        <td>${p.buyerName || ""}</td>
-        <td>${p.styleNo || ""}</td>
-        <td>${p.itemName || ""}</td>
-        <td>${p.colour || ""}</td>
-        <td>${p.batch || ""}</td>
-        <td>${p.floor || ""}</td>
-        <td>${p.tableNo || ""}</td>
-        <td>${p.ratio || ""}</td>
+        <td>${(p.month || "").toUpperCase()}</td>
+        <td>${(p.operatorName || "").toUpperCase()}</td>
+        <td>${(p.srFull || "").toUpperCase()}</td>
+        <td>${(p.buyerName || "").toUpperCase()}</td>
+        <td>${(p.styleNo || "").toUpperCase()}</td>
+        <td>${(p.itemName || "").toUpperCase()}</td>
+        <td>${(p.colour || "").toUpperCase()}</td>
+        <td>${(p.batch || "").toUpperCase()}</td>
+        <td>${(p.floor || "").toUpperCase()}</td>
+        <td>${(p.tableNo || "").toUpperCase()}</td>
+        <td>${(p.ratio || "").toUpperCase()}</td>
         <td>${p.markerPcs || 0}</td>
         <td>${p.gsm || 0}</td>
         <td>${p.dia || 0}</td>
@@ -155,21 +148,20 @@ function renderReport() {
         <td>${p.markerConsumption || 0}</td>
         <td>${p.bookingConsumption || 0}</td>
         <td>${p.saveOver || 0}</td>
-        <td>${p.remarks || ""}</td>
+        <td>${(p.remarks || "").toUpperCase()}</td>
       </tr>
     `;
   });
   tbody.innerHTML = html;
 }
 
-// ================= EXPORT PDF =================
 window.exportReportPDF = function () {
   if (filteredData.length === 0) {
-    showToast("Apply filters first to export", "error");
+    showToast("APPLY FILTERS FIRST TO EXPORT", "error");
     return;
   }
   if (typeof window.jspdf === "undefined") {
-    showToast("PDF library loading...", "error");
+    showToast("PDF LIBRARY LOADING...", "error");
     return;
   }
 
@@ -183,21 +175,21 @@ window.exportReportPDF = function () {
   doc.setFontSize(12); doc.setTextColor(77, 138, 234);
   doc.text("MARKER REPORT", 148, 27, { align: "center" });
   doc.setFontSize(9); doc.setTextColor(120, 120, 120);
-  doc.text("Generated: " + new Date().toLocaleString("en-US"), 14, 34);
+  doc.text("GENERATED: " + new Date().toLocaleString("en-US"), 14, 34);
 
   const body = filteredData.map(p => [
     p.date || "",
-    p.month || "",
-    p.operatorName || "",
-    p.srFull || "",
-    p.buyerName || "",
-    p.styleNo || "",
-    p.itemName || "",
-    p.colour || "",
-    p.batch || "",
-    p.floor || "",
-    p.tableNo || "",
-    p.ratio || "",
+    (p.month || "").toUpperCase(),
+    (p.operatorName || "").toUpperCase(),
+    (p.srFull || "").toUpperCase(),
+    (p.buyerName || "").toUpperCase(),
+    (p.styleNo || "").toUpperCase(),
+    (p.itemName || "").toUpperCase(),
+    (p.colour || "").toUpperCase(),
+    (p.batch || "").toUpperCase(),
+    (p.floor || "").toUpperCase(),
+    (p.tableNo || "").toUpperCase(),
+    (p.ratio || "").toUpperCase(),
     p.markerPcs || 0,
     p.gsm || 0,
     p.dia || 0,
@@ -207,7 +199,7 @@ window.exportReportPDF = function () {
     p.markerConsumption || 0,
     p.bookingConsumption || 0,
     p.saveOver || 0,
-    p.remarks || ""
+    (p.remarks || "").toUpperCase()
   ]);
 
   doc.autoTable({
@@ -236,28 +228,28 @@ window.exportReportPDF = function () {
     },
     alternateRowStyles: { fillColor: [245, 245, 245] },
     columnStyles: {
-      0: { cellWidth: 16 },  // DATE
-      1: { cellWidth: 12 },  // MONTH
-      2: { cellWidth: 16 },  // NAME
-      3: { cellWidth: 26 },  // S/R
-      4: { cellWidth: 18 },  // BUYER
-      5: { cellWidth: 18 },  // STYLE
-      6: { cellWidth: 15 },  // ITEM
-      7: { cellWidth: 15 },  // COLOUR
-      8: { cellWidth: 14 },  // BATCH
-      9: { cellWidth: 22 },  // FLOOR
-      10: { cellWidth: 10 }, // TABLE
-      11: { cellWidth: 32 }, // RATIO
-      12: { cellWidth: 12 }, // MARKER PCS
-      13: { cellWidth: 10 }, // GSM
-      14: { cellWidth: 10 }, // DIA
-      15: { cellWidth: 12 }, // LENGTH
-      16: { cellWidth: 16 }, // MARKER EFF
-      17: { cellWidth: 16 }, // BOOKING EFF
-      18: { cellWidth: 16 }, // MARKER CONS
-      19: { cellWidth: 17 }, // BOOKING CONS
-      20: { cellWidth: 14 }, // SAVE/OVER
-      21: { cellWidth: 18 }  // REMARKS
+      0: { cellWidth: 16 },
+      1: { cellWidth: 12 },
+      2: { cellWidth: 16 },
+      3: { cellWidth: 26 },
+      4: { cellWidth: 18 },
+      5: { cellWidth: 18 },
+      6: { cellWidth: 15 },
+      7: { cellWidth: 15 },
+      8: { cellWidth: 14 },
+      9: { cellWidth: 24 },
+      10: { cellWidth: 14 },
+      11: { cellWidth: 32 },
+      12: { cellWidth: 12 },
+      13: { cellWidth: 10 },
+      14: { cellWidth: 12 },
+      15: { cellWidth: 12 },
+      16: { cellWidth: 16 },
+      17: { cellWidth: 16 },
+      18: { cellWidth: 16 },
+      19: { cellWidth: 17 },
+      20: { cellWidth: 14 },
+      21: { cellWidth: 18 }
     },
     margin: { left: 5, right: 5 },
     tableWidth: "auto"
@@ -268,7 +260,7 @@ window.exportReportPDF = function () {
     doc.setPage(i);
     doc.setFontSize(9);
     doc.setTextColor(150, 150, 150);
-    doc.text(`Page ${i} of ${pageCount}`, 14, doc.internal.pageSize.height - 10);
+    doc.text(`PAGE ${i} OF ${pageCount}`, 14, doc.internal.pageSize.height - 10);
   }
 
   doc.save(`marker-report-${new Date().toISOString().split("T")[0]}.pdf`);
