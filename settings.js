@@ -9,7 +9,7 @@ let editing = { collection: null, id: null };
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    document.getElementById("userRole").innerText = user.displayName || "Operator";
+    document.getElementById("userRole").innerText = user.displayName || user.email || "OPERATOR";
     ["buyers","operators","items","floors","tables","companies"].forEach(loadList);
   } else {
     window.location.href = "index.html";
@@ -35,7 +35,7 @@ async function loadList(coll) {
     tbody.innerHTML = "";
     if (snap.empty) {
       const cols = coll === "companies" ? 4 : 3;
-      tbody.innerHTML = `<tr><td colspan="${cols}" style="padding:20px; text-align:center;">No data yet</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${cols}" style="padding:20px; text-align:center;">NO DATA YET</td></tr>`;
       return;
     }
     let i = 1;
@@ -45,76 +45,76 @@ async function loadList(coll) {
         tbody.innerHTML += `
           <tr>
             <td>${i++}</td>
-            <td>${d.name || ""}</td>
-            <td>${d.code || ""}</td>
+            <td>${(d.name || "").toUpperCase()}</td>
+            <td>${(d.code || "").toUpperCase()}</td>
             <td>
-              <button class="edit-btn" onclick="editItem('${coll}','${docSnap.id}','${d.name}','${d.code || ""}')">Edit</button>
-              <button class="delete-btn" onclick="deleteItem('${coll}','${docSnap.id}')">Delete</button>
+              <button class="edit-btn" onclick="editItem('${coll}','${docSnap.id}','${d.name}','${d.code || ""}')">EDIT</button>
+              <button class="delete-btn" onclick="deleteItem('${coll}','${docSnap.id}')">DELETE</button>
             </td>
           </tr>`;
       } else {
         tbody.innerHTML += `
           <tr>
             <td>${i++}</td>
-            <td>${d.name || ""}</td>
+            <td>${(d.name || "").toUpperCase()}</td>
             <td>
-              <button class="edit-btn" onclick="editItem('${coll}','${docSnap.id}','${d.name}')">Edit</button>
-              <button class="delete-btn" onclick="deleteItem('${coll}','${docSnap.id}')">Delete</button>
+              <button class="edit-btn" onclick="editItem('${coll}','${docSnap.id}','${d.name}')">EDIT</button>
+              <button class="delete-btn" onclick="deleteItem('${coll}','${docSnap.id}')">DELETE</button>
             </td>
           </tr>`;
       }
     });
   } catch (err) {
     console.error(err);
-    tbody.innerHTML = `<tr><td colspan="4" style="padding:20px; text-align:center; color:#e74c3c;">Failed to load</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="4" style="padding:20px; text-align:center; color:#e74c3c;">FAILED TO LOAD</td></tr>`;
   }
 }
 
 window.saveItem = async function (coll) {
   const nameInput = document.getElementById(coll === "companies" ? "companiesName" : coll + "Input");
   const codeInput = coll === "companies" ? document.getElementById("companiesCode") : null;
-  const name = nameInput.value.trim();
+  const name = nameInput.value.trim().toUpperCase();
 
-  if (!name) { showToast("Enter Name", "error"); return; }
+  if (!name) { showToast("ENTER NAME", "error"); return; }
 
   const data = { name };
   if (coll === "companies") {
-    const code = codeInput.value.trim();
-    if (!code) { showToast("Enter Code", "error"); return; }
+    const code = codeInput.value.trim().toUpperCase();
+    if (!code) { showToast("ENTER CODE", "error"); return; }
     data.code = code;
   }
 
   try {
     if (editing.collection === coll && editing.id) {
       await updateDoc(doc(db, coll, editing.id), data);
-      showToast("Updated", "success");
+      showToast("UPDATED", "success");
       editing = { collection: null, id: null };
-      document.getElementById(coll + "Btn").innerText = "Add";
+      document.getElementById(coll + "Btn").innerText = "ADD";
     } else {
       data.createdAt = serverTimestamp();
       await addDoc(collection(db, coll), data);
-      showToast("Added", "success");
+      showToast("ADDED", "success");
     }
     nameInput.value = "";
     if (coll === "companies") codeInput.value = "";
     loadList(coll);
   } catch (err) {
     console.error(err);
-    showToast("Failed to save", "error");
+    showToast("FAILED TO SAVE", "error");
   }
 };
 
 window.editItem = function (coll, id, name, code = "") {
   editing = { collection: coll, id };
   const nameInput = document.getElementById(coll === "companies" ? "companiesName" : coll + "Input");
-  nameInput.value = name;
-  if (coll === "companies") document.getElementById("companiesCode").value = code;
-  document.getElementById(coll + "Btn").innerText = "Update";
+  nameInput.value = (name || "").toUpperCase();
+  if (coll === "companies") document.getElementById("companiesCode").value = (code || "").toUpperCase();
+  document.getElementById(coll + "Btn").innerText = "UPDATE";
 };
 
 window.deleteItem = async function (coll, id) {
-  if (!confirm("Delete this item?")) return;
+  if (!confirm("DELETE THIS ITEM?")) return;
   await deleteDoc(doc(db, coll, id));
-  showToast("Deleted", "success");
+  showToast("DELETED", "success");
   loadList(coll);
 };
