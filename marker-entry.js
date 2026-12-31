@@ -8,6 +8,22 @@ import {
 
 let editingId = null;
 
+// ================= FORCE UPPERCASE ON INPUT =================
+function forceUppercase() {
+  const ids = ["colour","batch","ratio","remarks","styleNo"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      el.value = el.value.toUpperCase();
+      try { el.setSelectionRange(start, end); } catch (e) {}
+    });
+  });
+}
+forceUppercase();
+
 // ================= AUTO DATE + MONTH =================
 function setAutoDate() {
   const now = new Date();
@@ -35,7 +51,7 @@ function updateSRFull() {
   const company = document.getElementById("srCompany").value;
   const num = document.getElementById("srNumberInput").value.trim();
   const full = document.getElementById("srFull");
-  full.value = (company && num) ? `${company}-${num}` : "";
+  full.value = (company && num) ? `${company}-${num}`.toUpperCase() : "";
 }
 document.getElementById("srCompany").addEventListener("change", updateSRFull);
 document.getElementById("srNumberInput").addEventListener("input", updateSRFull);
@@ -53,15 +69,17 @@ document.getElementById("markerConsumption").addEventListener("input", updateSav
 // ================= LOAD DROPDOWN =================
 async function loadDropdown(coll, selectId, valueField = "name", labelField = "name", selected = "") {
   const sel = document.getElementById(selectId);
-  sel.innerHTML = `<option value="">Select</option>`;
+  sel.innerHTML = `<option value="">SELECT</option>`;
   try {
     const snap = await getDocs(query(collection(db, coll), orderBy(labelField)));
     snap.forEach(docSnap => {
       const d = docSnap.data();
       const opt = document.createElement("option");
-      opt.value = d[valueField] || d.name;
-      opt.textContent = d[labelField] || d.name;
-      if (opt.value === selected) opt.selected = true;
+      const val = (d[valueField] || d.name || "").toString().toUpperCase();
+      const label = (d[labelField] || d.name || "").toString().toUpperCase();
+      opt.value = val;
+      opt.textContent = label;
+      if (val === (selected || "").toUpperCase()) opt.selected = true;
       sel.appendChild(opt);
     });
   } catch (err) {
@@ -78,6 +96,23 @@ async function loadAllDropdowns(selected = {}) {
   await loadDropdown("tables", "tableNo", "name", "name", selected.tableNo || "");
 }
 
+// ================= LOAD STYLE SUGGESTIONS =================
+async function loadStyleSuggestions() {
+  const dataList = document.getElementById("styleList");
+  if (!dataList) return;
+  try {
+    const snap = await getDocs(collection(db, "markers"));
+    const styles = new Set();
+    snap.forEach(docSnap => {
+      const s = (docSnap.data().styleNo || "").toString().trim().toUpperCase();
+      if (s) styles.add(s);
+    });
+    dataList.innerHTML = [...styles].sort().map(s => `<option value="${s}"></option>`).join("");
+  } catch (err) {
+    console.error("Style load failed:", err);
+  }
+}
+
 // ================= LOAD EDIT DATA =================
 async function loadEditData(id) {
   try {
@@ -89,7 +124,7 @@ async function loadEditData(id) {
       document.getElementById("markerMonth").value = p.month || "";
       document.getElementById("srNumberInput").value = p.srNumber || "";
       document.getElementById("srFull").value = p.srFull || "";
-      document.getElementById("styleNo").value = p.styleNo || "";
+      document.getElementById("styleNo").value = (p.styleNo || "").toUpperCase();
       document.getElementById("colour").value = p.colour || "";
       document.getElementById("batch").value = p.batch || "";
       document.getElementById("ratio").value = p.ratio || "";
@@ -105,9 +140,10 @@ async function loadEditData(id) {
       document.getElementById("remarks").value = p.remarks || "";
 
       await loadAllDropdowns(p);
+      await loadStyleSuggestions();
 
       editingId = id;
-      document.getElementById("saveMarker").innerHTML = "Update Marker";
+      document.getElementById("saveMarker").innerHTML = "UPDATE MARKER";
       document.getElementById("cancelEdit").style.display = "inline-block";
       showToast("Editing mode enabled", "success");
     }
@@ -120,13 +156,14 @@ async function loadEditData(id) {
 // ================= USER CHECK =================
 onAuthStateChanged(auth, async (user) => {
   if (user) {
-    document.getElementById("userRole").innerText = user.displayName || "Operator";
+    document.getElementById("userRole").innerText = user.displayName || user.email || "Operator";
     const urlParams = new URLSearchParams(window.location.search);
     const editId = urlParams.get('edit');
     if (editId) {
       await loadEditData(editId);
     } else {
       await loadAllDropdowns();
+      await loadStyleSuggestions();
     }
   } else {
     window.location.href = "index.html";
@@ -143,19 +180,19 @@ document.getElementById("logout").onclick = async () => {
 document.getElementById("saveMarker").onclick = async () => {
   const data = {
     date: document.getElementById("markerDate").value,
-    month: document.getElementById("markerMonth").value,
-    operatorName: document.getElementById("operatorName").value,
-    srCompany: document.getElementById("srCompany").value,
+    month: document.getElementById("markerMonth").value.toUpperCase(),
+    operatorName: document.getElementById("operatorName").value.toUpperCase(),
+    srCompany: document.getElementById("srCompany").value.toUpperCase(),
     srNumber: document.getElementById("srNumberInput").value.trim(),
-    srFull: document.getElementById("srFull").value,
-    buyerName: document.getElementById("buyerName").value,
-    styleNo: document.getElementById("styleNo").value.trim(),
-    itemName: document.getElementById("itemName").value,
-    colour: document.getElementById("colour").value.trim(),
-    batch: document.getElementById("batch").value.trim(),
-    floor: document.getElementById("floor").value,
-    tableNo: document.getElementById("tableNo").value,
-    ratio: document.getElementById("ratio").value.trim(),
+    srFull: document.getElementById("srFull").value.toUpperCase(),
+    buyerName: document.getElementById("buyerName").value.toUpperCase(),
+    styleNo: document.getElementById("styleNo").value.trim().toUpperCase(),
+    itemName: document.getElementById("itemName").value.toUpperCase(),
+    colour: document.getElementById("colour").value.trim().toUpperCase(),
+    batch: document.getElementById("batch").value.trim().toUpperCase(),
+    floor: document.getElementById("floor").value.toUpperCase(),
+    tableNo: document.getElementById("tableNo").value.toUpperCase(),
+    ratio: document.getElementById("ratio").value.trim().toUpperCase(),
     markerPcs: Number(document.getElementById("markerPcs").value) || 0,
     gsm: Number(document.getElementById("gsm").value) || 0,
     dia: Number(document.getElementById("dia").value) || 0,
@@ -165,7 +202,7 @@ document.getElementById("saveMarker").onclick = async () => {
     markerConsumption: parseFloat(document.getElementById("markerConsumption").value) || 0,
     bookingConsumption: parseFloat(document.getElementById("bookingConsumption").value) || 0,
     saveOver: parseFloat(document.getElementById("saveOver").value) || 0,
-    remarks: document.getElementById("remarks").value.trim()
+    remarks: document.getElementById("remarks").value.trim().toUpperCase()
   };
 
   if (!data.operatorName) { showToast("Select Operator", "error"); return; }
@@ -194,6 +231,8 @@ document.getElementById("saveMarker").onclick = async () => {
         if (el.tagName === "SELECT") el.selectedIndex = 0;
         else el.value = "";
       });
+
+      await loadStyleSuggestions();
     }
   } catch (err) {
     console.error(err);
