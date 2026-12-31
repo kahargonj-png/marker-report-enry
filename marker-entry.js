@@ -57,23 +57,25 @@ document.getElementById("srCompany").addEventListener("change", updateSRFull);
 document.getElementById("srNumberInput").addEventListener("input", updateSRFull);
 
 // ================= MARKER CONSUMPTION AUTO =================
+// Formula: Length × Dia(Width) × GSM ÷ 48055.47 ÷ 36 ÷ Marker PCS × 12
 function updateMarkerConsumption() {
   const length = parseFloat(document.getElementById("length").value) || 0;
+  const width = parseFloat(document.getElementById("dia").value) || 0; // DIA = WIDTH
   const gsm = parseFloat(document.getElementById("gsm").value) || 0;
-  const dia = parseFloat(document.getElementById("dia").value) || 0;
   const pcs = parseFloat(document.getElementById("markerPcs").value) || 0;
   const mc = document.getElementById("markerConsumption");
 
-  if (length && gsm && dia && pcs) {
-    mc.value = ((length * gsm * dia) / (pcs * 1550)).toFixed(2);
+  if (length && width && gsm && pcs) {
+    const result = (length * width * gsm) / 48055.47 / 36 / pcs * 12;
+    mc.value = result.toFixed(2);
   } else {
     mc.value = "";
   }
   updateSaveOver();
 }
 document.getElementById("length").addEventListener("input", updateMarkerConsumption);
-document.getElementById("gsm").addEventListener("input", updateMarkerConsumption);
 document.getElementById("dia").addEventListener("input", updateMarkerConsumption);
+document.getElementById("gsm").addEventListener("input", updateMarkerConsumption);
 document.getElementById("markerPcs").addEventListener("input", updateMarkerConsumption);
 
 // ================= SAVE/OVER AUTO =================
