@@ -23,6 +23,18 @@
   .filter-row select:focus { border-color: #4d8aea; }
   .filter-row select option { background: #1a1b1f; color: #fff; }
 
+  /* Custom select in filter row */
+  .filter-row .cs-wrapper {
+    flex: 1;
+    min-width: 130px;
+  }
+  .filter-row .cs-display {
+    min-height: 36px;
+    padding: 8px 32px 8px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+  }
+
   .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
   .filter-buttons button {
     padding: 10px 22px; border: none; border-radius: 24px;
@@ -69,41 +81,30 @@
   <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">☰</button>
 
   <aside class="sidebar" id="sidebar">
-    <div class="sidebar-brand">PART <span>ENTRY</span></div>
+    <div class="sidebar-brand">MARKER <span>ERP</span></div>
     <nav class="sidebar-nav">
-      <a href="index.html">Dashboard</a>
-   
-      
-
-      <a class="has-submenu" onclick="toggleSubmenu(this)">
-        Excess Cutting <span class="arrow">▶</span>
-      </a>
-      <div class="submenu" id="excessSubmenu">
-       
-        
-        
-      </div>
+      <a href="dashboard.html">DASHBOARD</a>
 
       <a class="has-submenu open" onclick="toggleSubmenu(this)">
-        Marker <span class="arrow">▶</span>
+        MARKER <span class="arrow">▶</span>
       </a>
       <div class="submenu open" id="markerSubmenu">
-        <a href="marker-entry.html">Marker Entry</a>
-        <a href="marker-view.html">View Data</a>
-        <a href="marker-report.html" class="active">Marker Report</a>
+        <a href="marker-entry.html">MARKER ENTRY</a>
+        <a href="marker-view.html">VIEW DATA</a>
+        <a href="marker-report.html" class="active">MARKER REPORT</a>
       </div>
 
-      <a href="settings.html">Settings</a>
+      <a href="settings.html">SETTINGS</a>
     </nav>
     <div class="sidebar-footer">
-      <div class="sidebar-user"><span id="userRole">Operator</span></div>
-      <button id="logout">Logout</button>
+      <div class="sidebar-user"><span id="userRole">OPERATOR</span></div>
+      <button id="logout">LOGOUT</button>
     </div>
   </aside>
 
   <main class="main-content" id="mainContent">
     <div class="topbar">
-      <h1>Marker Report</h1>
+      <h1>MARKER REPORT</h1>
     </div>
 
     <div class="report-header">
@@ -113,47 +114,47 @@
     </div>
 
     <div class="entry">
-      <h2>Filters</h2>
+      <h2>FILTERS</h2>
       <div class="filter-row">
-        <select id="filterMonth"><option value="">All Month</option></select>
-        <select id="filterOperator"><option value="">All Name</option></select>
-        <select id="filterBuyer"><option value="">All Buyer</option></select>
-        <select id="filterStyle"><option value="">All Style</option></select>
-        <select id="filterItem"><option value="">All Item</option></select>
-        <select id="filterColour"><option value="">All Colour</option></select>
-        <select id="filterFloor"><option value="">All Floor</option></select>
-        <select id="filterTable"><option value="">All Table</option></select>
+        <select id="filterMonth"><option value="">ALL MONTH</option></select>
+        <select id="filterOperator"><option value="">ALL NAME</option></select>
+        <select id="filterBuyer"><option value="">ALL BUYER</option></select>
+        <select id="filterStyle"><option value="">ALL STYLE</option></select>
+        <select id="filterItem"><option value="">ALL ITEM</option></select>
+        <select id="filterColour"><option value="">ALL COLOUR</option></select>
+        <select id="filterFloor"><option value="">ALL FLOOR</option></select>
+        <select id="filterTable"><option value="">ALL TABLE</option></select>
       </div>
       <div class="filter-buttons">
-        <button class="btn-apply" onclick="applyFilters()">Apply Filters</button>
-        <button class="btn-clear" onclick="clearFilters()">Clear</button>
-        <button class="btn-pdf" onclick="exportReportPDF()">Export PDF</button>
+        <button class="btn-apply" onclick="applyFilters()">APPLY FILTERS</button>
+        <button class="btn-clear" onclick="clearFilters()">CLEAR</button>
+        <button class="btn-pdf" onclick="exportReportPDF()">EXPORT PDF</button>
       </div>
     </div>
 
     <div class="report-stats">
-      <div class="report-stat-card"><h3>Total Entries</h3><h2 id="statEntries">0</h2></div>
-      <div class="report-stat-card"><h3>Total Marker PCS</h3><h2 id="statPcs">0</h2></div>
-      <div class="report-stat-card"><h3>Avg Marker Eff.</h3><h2 id="statEff">0%</h2></div>
-      <div class="report-stat-card"><h3>Total Save/Over</h3><h2 id="statSaveOver">0</h2></div>
+      <div class="report-stat-card"><h3>TOTAL ENTRIES</h3><h2 id="statEntries">0</h2></div>
+      <div class="report-stat-card"><h3>TOTAL MARKER PCS</h3><h2 id="statPcs">0</h2></div>
+      <div class="report-stat-card"><h3>AVG MARKER EFF.</h3><h2 id="statEff">0%</h2></div>
+      <div class="report-stat-card"><h3>TOTAL SAVE/OVER</h3><h2 id="statSaveOver">0</h2></div>
     </div>
 
     <div class="entry">
-      <h2>Report Data</h2>
+      <h2>REPORT DATA</h2>
       <div class="report-table-wrap">
         <table class="report-table">
           <thead>
             <tr>
-              <th>Date</th><th>Month</th><th>Name</th><th>S/R</th><th>Buyer</th>
-              <th>Style</th><th>Item</th><th>Colour</th><th>Batch</th><th>Floor</th>
-              <th>Table</th><th>Ratio</th><th>Marker PCS</th><th>GSM</th><th>Dia</th>
-              <th>Length</th><th>Marker Efficiency</th><th>Booking Efficiency</th>
-              <th>Marker Consumption</th><th>Booking Consumption</th>
-              <th>Save/Over</th><th>Remarks</th>
+              <th>DATE</th><th>MONTH</th><th>NAME</th><th>S/R</th><th>BUYER</th>
+              <th>STYLE</th><th>ITEM</th><th>COLOUR</th><th>BATCH</th><th>FLOOR</th>
+              <th>TABLE</th><th>RATIO</th><th>MARKER PCS</th><th>GSM</th><th>DIA</th>
+              <th>LENGTH</th><th>MARKER EFFICIENCY</th><th>BOOKING EFFICIENCY</th>
+              <th>MARKER CONSUMPTION</th><th>BOOKING CONSUMPTION</th>
+              <th>SAVE/OVER</th><th>REMARKS</th>
             </tr>
           </thead>
           <tbody id="reportTable">
-            <tr><td colspan="22" style="padding:40px; text-align:center;">Select filters and click Apply Filters</td></tr>
+            <tr><td colspan="22" style="padding:40px; text-align:center;">SELECT FILTERS AND CLICK APPLY FILTERS</td></tr>
           </tbody>
         </table>
       </div>
@@ -165,6 +166,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
 <script type="module" src="marker-report.js"></script>
+<script type="module" src="custom-select.js"></script>
+
 <script>
   function toggleSubmenu(el) {
     el.classList.toggle('open');
