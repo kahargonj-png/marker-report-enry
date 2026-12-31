@@ -527,8 +527,6 @@ select {
   background-position: right 14px center;
   background-size: 16px;
   padding-right: 40px;
-  max-height: 180px;
-  overflow-y: auto;
 }
 select:focus {
   border-color: #4d8aea;
@@ -537,9 +535,6 @@ select:focus {
 select option {
   background: #1a1b1f;
   color: #ffffff;
-}
-select option:hover {
-  background: #4d8aea;
 }
 
 /* ===== DATE INPUT — CALENDAR ICON WHITE ===== */
@@ -615,9 +610,98 @@ table th:nth-child(13), table td:nth-child(13) {
   white-space: nowrap;
 }
 
-/* Report টেবিলে Ratio (13th) চওড়া */
+/* Report টেবিলে Ratio (12th) চওড়া */
 .report-table th:nth-child(12),
 .report-table td:nth-child(12) {
   min-width: 180px;
   white-space: nowrap;
+}
+
+/* ===== CUSTOM SCROLLABLE SELECT ===== */
+.cs-wrapper {
+  position: relative;
+  width: 100%;
+}
+.cs-display {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 36px 10px 14px;
+  background: #121316;
+  border: 1px solid #2a2b30;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+  position: relative;
+  box-sizing: border-box;
+  user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.cs-display:hover { border-color: #3b75d4; }
+.cs-display.open {
+  border-color: #4d8aea;
+  box-shadow: 0 0 0 3px rgba(77, 138, 234, 0.15);
+}
+.cs-display::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e8f96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-size: contain;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+.cs-display.open::after { transform: translateY(-50%) rotate(180deg); }
+
+.cs-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  background: #1a1b1f;
+  border: 1px solid #2a2b30;
+  border-radius: 10px;
+  z-index: 600;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.cs-panel.open { display: block; }
+
+.cs-options {
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 6px;
+}
+.cs-options::-webkit-scrollbar { width: 8px; }
+.cs-options::-webkit-scrollbar-track { background: #121316; border-radius: 4px; }
+.cs-options::-webkit-scrollbar-thumb { background: #3a3b40; border-radius: 4px; }
+.cs-options::-webkit-scrollbar-thumb:hover { background: #4d8aea; }
+
+.cs-option {
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: #d1d1d6;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.15s;
+  text-transform: uppercase;
+}
+.cs-option:hover { background: #232429; color: #fff; }
+.cs-option.selected {
+  background: #232429;
+  color: #4d8aea;
+  font-weight: 600;
 }
