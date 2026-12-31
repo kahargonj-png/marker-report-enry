@@ -32,7 +32,6 @@ document.getElementById("logout").onclick = async () => {
 async function initReport() {
   await loadAllData();
   populateFilters();
-  resetStats();
 }
 
 // ================= LOAD DATA =================
@@ -53,7 +52,6 @@ async function loadAllData() {
 
 // ================= POPULATE FILTERS =================
 function populateFilters() {
-  // Other filters
   const fields = [
     { id: "filterOperator", key: "operatorName" },
     { id: "filterBuyer", key: "buyerName" },
@@ -75,12 +73,11 @@ function populateFilters() {
   });
 
   // Month range dropdowns — শুধু 12টি মাস
-  const months = MONTH_ORDER;
   ["filterFromMonth", "filterToMonth"].forEach(id => {
     const sel = document.getElementById(id);
     const label = id === "filterFromMonth" ? "FROM MONTH" : "TO MONTH";
     sel.innerHTML = `<option value="">${label}</option>` +
-      months.map(m => `<option value="${m}">${m}</option>`).join("");
+      MONTH_ORDER.map(m => `<option value="${m}">${m}</option>`).join("");
     if (window.refreshCustomSelect) window.refreshCustomSelect(id);
   });
 }
@@ -142,16 +139,7 @@ window.clearFilters = function () {
   filteredData = [];
   document.getElementById("reportTable").innerHTML =
     '<tr><td colspan="22" style="padding:40px; text-align:center;">SELECT FILTERS AND CLICK APPLY FILTERS</td></tr>';
-  resetStats();
 };
-
-// ================= RESET STATS =================
-function resetStats() {
-  document.getElementById("statEntries").innerText = 0;
-  document.getElementById("statPcs").innerText = 0;
-  document.getElementById("statEff").innerText = "0%";
-  document.getElementById("statSaveOver").innerText = 0;
-}
 
 // ================= RENDER REPORT =================
 function renderReport() {
@@ -160,19 +148,8 @@ function renderReport() {
 
   if (filteredData.length === 0) {
     tbody.innerHTML = '<tr><td colspan="22" style="padding:40px; text-align:center;">NO DATA FOUND FOR SELECTED FILTERS</td></tr>';
-    resetStats();
     return;
   }
-
-  const totalPcs = filteredData.reduce((s, i) => s + (Number(i.markerPcs) || 0), 0);
-  const effList = filteredData.map(i => Number(i.markerEfficiency) || 0).filter(e => e > 0);
-  const avgEff = effList.length ? (effList.reduce((a, b) => a + b, 0) / effList.length).toFixed(2) : 0;
-  const totalSaveOver = filteredData.reduce((s, i) => s + (Number(i.saveOver) || 0), 0).toFixed(2);
-
-  document.getElementById("statEntries").innerText = filteredData.length;
-  document.getElementById("statPcs").innerText = totalPcs;
-  document.getElementById("statEff").innerText = avgEff + "%";
-  document.getElementById("statSaveOver").innerText = totalSaveOver;
 
   let html = "";
   filteredData.forEach(p => {
@@ -273,7 +250,7 @@ window.exportReportPDF = function () {
       "BOOKING CONS", "SAVE/OVER", "REMARKS"
     ]],
     body: body,
-    startY: 42,
+    startY: filterInfo.length ? 42 : 38,
     styles: {
       fontSize: 7,
       cellPadding: 1.5,
