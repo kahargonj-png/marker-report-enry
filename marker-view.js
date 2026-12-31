@@ -9,7 +9,7 @@ let currentPage = 1;
 
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    document.getElementById("userRole").innerText = user.displayName || "Operator";
+    document.getElementById("userRole").innerText = user.displayName || user.email || "OPERATOR";
     loadMarkers();
   } else {
     window.location.href = "index.html";
@@ -23,12 +23,14 @@ document.getElementById("logout").onclick = async () => {
 
 async function loadMarkers() {
   const table = document.getElementById("markerTable");
-  table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center;">Loading data...</td></tr>';
-  document.getElementById("paginationInfo").innerHTML = "Loading...";
+  table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center;">LOADING DATA...</td></tr>';
+  document.getElementById("paginationInfo").innerHTML = "LOADING...";
   document.getElementById("paginationControls").innerHTML = "";
 
   try {
-    const snapshot = await getDocs(query(collection(db, "markers"), orderBy("createdAt", "desc")));
+    const snapshot = await getDocs(
+      query(collection(db, "markers"), orderBy("createdAt", "asc"))
+    );
     allMarkerData = [];
     snapshot.forEach((docSnap) => {
       allMarkerData.push({ id: docSnap.id, ...docSnap.data() });
@@ -36,13 +38,20 @@ async function loadMarkers() {
     filteredMarkerData = [...allMarkerData];
 
     const urlParams = new URLSearchParams(window.location.search);
-    const pageParam = parseInt(urlParams.get('page'));
-    currentPage = (pageParam && pageParam > 0) ? pageParam : 1;
+    const pageParam = urlParams.get('page');
+
+    if (pageParam === 'last') {
+      currentPage = Math.ceil(filteredMarkerData.length / ITEMS_PER_PAGE) || 1;
+    } else if (pageParam && parseInt(pageParam) > 0) {
+      currentPage = parseInt(pageParam);
+    } else {
+      currentPage = 1;
+    }
 
     renderPage();
   } catch (err) {
     console.error(err);
-    table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center; color:#e74c3c;">Error loading data</td></tr>';
+    table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center; color:#e74c3c;">ERROR LOADING DATA</td></tr>';
   }
 }
 
@@ -51,7 +60,7 @@ function renderPage() {
   table.innerHTML = "";
 
   if (filteredMarkerData.length === 0) {
-    table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center;">No data available</td></tr>';
+    table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center;">NO DATA AVAILABLE</td></tr>';
     renderPagination();
     return;
   }
@@ -70,17 +79,17 @@ function renderPage() {
       <tr>
         <td>${slNo}</td>
         <td>${p.date || ""}</td>
-        <td>${p.month || ""}</td>
-        <td>${p.operatorName || ""}</td>
-        <td>${p.srFull || ""}</td>
-        <td>${p.buyerName || ""}</td>
-        <td>${p.styleNo || ""}</td>
-        <td>${p.itemName || ""}</td>
-        <td>${p.colour || ""}</td>
-        <td>${p.batch || ""}</td>
-        <td>${p.floor || ""}</td>
-        <td>${p.tableNo || ""}</td>
-        <td>${p.ratio || ""}</td>
+        <td>${(p.month || "").toUpperCase()}</td>
+        <td>${(p.operatorName || "").toUpperCase()}</td>
+        <td>${(p.srFull || "").toUpperCase()}</td>
+        <td>${(p.buyerName || "").toUpperCase()}</td>
+        <td>${(p.styleNo || "").toUpperCase()}</td>
+        <td>${(p.itemName || "").toUpperCase()}</td>
+        <td>${(p.colour || "").toUpperCase()}</td>
+        <td>${(p.batch || "").toUpperCase()}</td>
+        <td>${(p.floor || "").toUpperCase()}</td>
+        <td>${(p.tableNo || "").toUpperCase()}</td>
+        <td>${(p.ratio || "").toUpperCase()}</td>
         <td>${p.markerPcs || 0}</td>
         <td>${p.gsm || 0}</td>
         <td>${p.dia || 0}</td>
@@ -90,10 +99,10 @@ function renderPage() {
         <td>${p.markerConsumption || 0}</td>
         <td>${p.bookingConsumption || 0}</td>
         <td>${p.saveOver || 0}</td>
-        <td>${p.remarks || ""}</td>
+        <td>${(p.remarks || "").toUpperCase()}</td>
         <td>
-          <button class="edit-btn" onclick="editMarker('${p.id}')">Edit</button>
-          <button class="delete-btn" onclick="deleteMarker('${p.id}')">Delete</button>
+          <button class="edit-btn" onclick="editMarker('${p.id}')">EDIT</button>
+          <button class="delete-btn" onclick="deleteMarker('${p.id}')">DELETE</button>
         </td>
       </tr>
     `;
@@ -110,17 +119,17 @@ function renderPagination() {
   const totalPages = Math.ceil(totalItems / ITEMS_PER_PAGE);
 
   if (totalItems === 0) {
-    info.innerHTML = `Showing <strong>0</strong> of <strong>0</strong>`;
+    info.innerHTML = `SHOWING <strong>0</strong> OF <strong>0</strong>`;
     controls.innerHTML = "";
     return;
   }
 
   const start = (currentPage - 1) * ITEMS_PER_PAGE + 1;
   const end = Math.min(currentPage * ITEMS_PER_PAGE, totalItems);
-  info.innerHTML = `Showing <strong>${start}-${end}</strong> of <strong>${totalItems}</strong>`;
+  info.innerHTML = `SHOWING <strong>${start}-${end}</strong> OF <strong>${totalItems}</strong>`;
 
   let html = "";
-  html += `<button type="button" class="page-btn" onclick="changePage(${currentPage - 1}, event)" ${currentPage === 1 ? "disabled" : ""}>Prev</button>`;
+  html += `<button type="button" class="page-btn" onclick="changePage(${currentPage - 1}, event)" ${currentPage === 1 ? "disabled" : ""}>PREV</button>`;
 
   const pages = getPageNumbers(currentPage, totalPages);
   pages.forEach(p => {
@@ -131,7 +140,7 @@ function renderPagination() {
     }
   });
 
-  html += `<button type="button" class="page-btn" onclick="changePage(${currentPage + 1}, event)" ${currentPage === totalPages ? "disabled" : ""}>Next</button>`;
+  html += `<button type="button" class="page-btn" onclick="changePage(${currentPage + 1}, event)" ${currentPage === totalPages ? "disabled" : ""}>NEXT</button>`;
   controls.innerHTML = html;
 }
 
@@ -157,8 +166,8 @@ window.changePage = function (page, event) {
   if (page < 1 || page > totalPages) return;
 
   const table = document.getElementById("markerTable");
-  table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center;">Loading...</td></tr>';
-  document.getElementById("paginationInfo").innerHTML = "Loading...";
+  table.innerHTML = '<tr><td colspan="24" style="padding:40px; text-align:center;">LOADING...</td></tr>';
+  document.getElementById("paginationInfo").innerHTML = "LOADING...";
   document.getElementById("paginationControls").innerHTML = "";
 
   const url = new URL(window.location.href);
@@ -172,9 +181,9 @@ window.editMarker = (id) => {
 };
 
 window.deleteMarker = async (id) => {
-  if (confirm("Delete this marker entry?")) {
+  if (confirm("DELETE THIS MARKER ENTRY?")) {
     await deleteDoc(doc(db, "markers", id));
-    showToast("Deleted Successfully", "success");
+    showToast("DELETED SUCCESSFULLY", "success");
     const url = new URL(window.location.href);
     url.searchParams.delete('page');
     window.location.href = url.toString();
@@ -215,8 +224,8 @@ window.clearSearch = function () {
 };
 
 window.exportMarkerPDF = function () {
-  if (allMarkerData.length === 0) { showToast("No data to export", "error"); return; }
-  if (typeof window.jspdf === "undefined") { showToast("PDF library loading...", "error"); return; }
+  if (allMarkerData.length === 0) { showToast("NO DATA TO EXPORT", "error"); return; }
+  if (typeof window.jspdf === "undefined") { showToast("PDF LIBRARY LOADING...", "error"); return; }
 
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ orientation: "landscape" });
@@ -229,17 +238,19 @@ window.exportMarkerPDF = function () {
   doc.text("MARKER REPORT", 148, 27, { align: "center" });
 
   const body = allMarkerData.map((p, i) => [
-    i + 1, p.date || "", p.month || "", p.operatorName || "", p.srFull || "",
-    p.buyerName || "", p.styleNo || "", p.itemName || "", p.colour || "",
-    p.floor || "", p.tableNo || "", p.markerPcs || 0, p.gsm || 0, p.dia || 0,
+    i + 1, p.date || "", (p.month || "").toUpperCase(), (p.operatorName || "").toUpperCase(),
+    (p.srFull || "").toUpperCase(), (p.buyerName || "").toUpperCase(),
+    (p.styleNo || "").toUpperCase(), (p.itemName || "").toUpperCase(),
+    (p.colour || "").toUpperCase(), (p.floor || "").toUpperCase(),
+    (p.tableNo || "").toUpperCase(), p.markerPcs || 0, p.gsm || 0, p.dia || 0,
     p.length || 0, p.markerEfficiency || 0, p.bookingEfficiency || 0,
     p.markerConsumption || 0, p.bookingConsumption || 0, p.saveOver || 0
   ]);
 
   doc.autoTable({
-    head: [["SL","Date","Month","Name","S/R","Buyer","Style","Item","Colour",
-            "Floor","Table","PCS","GSM","Dia","Length","M.Eff","B.Eff",
-            "M.Cons","B.Cons","Save/Over"]],
+    head: [["SL","DATE","MONTH","NAME","S/R","BUYER","STYLE","ITEM","COLOUR",
+            "FLOOR","TABLE","PCS","GSM","DIA","LENGTH","M.EFF","B.EFF",
+            "M.CONS","B.CONS","SAVE/OVER"]],
     body: body,
     startY: 33,
     styles: { fontSize: 7, cellPadding: 2 },
@@ -250,7 +261,7 @@ window.exportMarkerPDF = function () {
   const pageCount = doc.internal.getNumberOfPages();
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i); doc.setFontSize(9); doc.setTextColor(150, 150, 150);
-    doc.text(`Page ${i} of ${pageCount}`, 14, doc.internal.pageSize.height - 10);
+    doc.text(`PAGE ${i} OF ${pageCount}`, 14, doc.internal.pageSize.height - 10);
   }
 
   doc.save(`marker-report-${new Date().toISOString().split("T")[0]}.pdf`);
