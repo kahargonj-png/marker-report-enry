@@ -5,13 +5,6 @@ import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/fir
 let allData = [];
 let filteredData = [];
 
-// Month map (3-letter → number)
-const MONTH_MAP = {
-  "JAN": 1, "FEB": 2, "MAR": 3, "APR": 4, "MAY": 5, "JUN": 6,
-  "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12
-};
-const MONTH_ORDER = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
-
 // ================= USER CHECK =================
 onAuthStateChanged(auth, (user) => {
   if (user) {
@@ -71,23 +64,12 @@ function populateFilters() {
       values.map(v => `<option value="${v}">${v}</option>`).join("");
     if (window.refreshCustomSelect) window.refreshCustomSelect(id);
   });
-
-  // Month range dropdowns — শুধু 12টি মাস
-  ["filterFromMonth", "filterToMonth"].forEach(id => {
-    const sel = document.getElementById(id);
-    const label = id === "filterFromMonth" ? "FROM MONTH" : "TO MONTH";
-    sel.innerHTML = `<option value="">${label}</option>` +
-      MONTH_ORDER.map(m => `<option value="${m}">${m}</option>`).join("");
-    if (window.refreshCustomSelect) window.refreshCustomSelect(id);
-  });
 }
 
 // ================= APPLY FILTERS =================
 window.applyFilters = function () {
   const fromDate = document.getElementById("filterFromDate").value;
   const toDate = document.getElementById("filterToDate").value;
-  const fromMonth = document.getElementById("filterFromMonth").value;
-  const toMonth = document.getElementById("filterToMonth").value;
   const fOperator = document.getElementById("filterOperator").value;
   const fBuyer = document.getElementById("filterBuyer").value;
   const fStyle = document.getElementById("filterStyle").value;
@@ -96,21 +78,9 @@ window.applyFilters = function () {
   const fFloor = document.getElementById("filterFloor").value;
   const fTable = document.getElementById("filterTable").value;
 
-  const fromMonthNum = fromMonth ? MONTH_MAP[fromMonth] : 0;
-  const toMonthNum = toMonth ? MONTH_MAP[toMonth] : 99;
-
   filteredData = allData.filter((p) => {
-    // Date Range
     if (fromDate && (p.date || "") < fromDate) return false;
     if (toDate && (p.date || "") > toDate) return false;
-
-    // Month Range
-    const pMonth = (p.month || "").toString().trim().toUpperCase();
-    const pMonthNum = MONTH_MAP[pMonth] || 0;
-    if (fromMonthNum && pMonthNum < fromMonthNum) return false;
-    if (toMonthNum !== 99 && pMonthNum > toMonthNum) return false;
-
-    // Other filters
     if (fOperator && (p.operatorName || "").toString().trim().toUpperCase() !== fOperator) return false;
     if (fBuyer && (p.buyerName || "").toString().trim().toUpperCase() !== fBuyer) return false;
     if (fStyle && (p.styleNo || "").toString().trim().toUpperCase() !== fStyle) return false;
@@ -118,7 +88,6 @@ window.applyFilters = function () {
     if (fColour && (p.colour || "").toString().trim().toUpperCase() !== fColour) return false;
     if (fFloor && (p.floor || "").toString().trim().toUpperCase() !== fFloor) return false;
     if (fTable && (p.tableNo || "").toString().trim().toUpperCase() !== fTable) return false;
-
     return true;
   });
 
@@ -130,7 +99,7 @@ window.clearFilters = function () {
   document.getElementById("filterFromDate").value = "";
   document.getElementById("filterToDate").value = "";
 
-  ["filterFromMonth","filterToMonth","filterOperator","filterBuyer","filterStyle",
+  ["filterOperator","filterBuyer","filterStyle",
    "filterItem","filterColour","filterFloor","filterTable"].forEach(id => {
     document.getElementById(id).value = "";
     if (window.refreshCustomSelect) window.refreshCustomSelect(id);
@@ -206,12 +175,11 @@ window.exportReportPDF = function () {
   doc.setFontSize(9); doc.setTextColor(120, 120, 120);
   doc.text("GENERATED: " + new Date().toLocaleString("en-US"), 14, 34);
 
-  // Filter info line
+  const fromDateVal = document.getElementById("filterFromDate").value;
+  const toDateVal = document.getElementById("filterToDate").value;
   let filterInfo = [];
-  if (document.getElementById("filterFromDate").value) filterInfo.push("FROM: " + document.getElementById("filterFromDate").value);
-  if (document.getElementById("filterToDate").value) filterInfo.push("TO: " + document.getElementById("filterToDate").value);
-  if (document.getElementById("filterFromMonth").value) filterInfo.push("FROM MONTH: " + document.getElementById("filterFromMonth").value);
-  if (document.getElementById("filterToMonth").value) filterInfo.push("TO MONTH: " + document.getElementById("filterToMonth").value);
+  if (fromDateVal) filterInfo.push("FROM: " + fromDateVal);
+  if (toDateVal) filterInfo.push("TO: " + toDateVal);
   if (filterInfo.length) {
     doc.setFontSize(8); doc.setTextColor(80, 80, 80);
     doc.text("FILTER: " + filterInfo.join(" | "), 14, 38);
