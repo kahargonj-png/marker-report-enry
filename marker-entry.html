@@ -16,6 +16,7 @@
     <div class="sidebar-brand">MARKER <span>ERP</span></div>
     <nav class="sidebar-nav">
       <a href="dashboard.html">DASHBOARD</a>
+
       <a class="has-submenu open" onclick="toggleSubmenu(this)">
         MARKER <span class="arrow">▶</span>
       </a>
@@ -24,6 +25,7 @@
         <a href="marker-view.html">VIEW DATA</a>
         <a href="marker-report.html">MARKER REPORT</a>
       </div>
+
       <a href="settings.html">SETTINGS</a>
     </nav>
     <div class="sidebar-footer">
@@ -173,6 +175,7 @@
 
 <script type="module" src="marker-entry.js"></script>
 <script type="module" src="custom-select.js"></script>
+
 <script>
   function toggleSubmenu(el) {
     el.classList.toggle('open');
