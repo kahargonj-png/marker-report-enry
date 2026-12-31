@@ -14,25 +14,30 @@
   .report-header p { font-size: 13px; color: #b8b8d0; margin-bottom: 4px; }
   .report-header h2 { font-size: 16px; color: #4d8aea; margin-top: 10px; font-weight: 700; letter-spacing: 1px; }
 
+  /* ===== FILTER ROW ===== */
   .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
-  .filter-row select {
+  .filter-row select,
+  .filter-row input[type="date"],
+  .filter-row input[type="month"] {
     padding: 8px 12px; background: #121316; border: 1px solid #2a2b30;
     border-radius: 6px; color: #fff; font-size: 13px; outline: none;
     min-width: 130px; flex: 1;
+    color-scheme: dark;
   }
-  .filter-row select:focus { border-color: #4d8aea; }
+  .filter-row select:focus,
+  .filter-row input:focus { border-color: #4d8aea; }
   .filter-row select option { background: #1a1b1f; color: #fff; }
 
   /* Custom select in filter row */
-  .filter-row .cs-wrapper {
-    flex: 1;
-    min-width: 130px;
-  }
+  .filter-row .cs-wrapper { flex: 1; min-width: 130px; }
   .filter-row .cs-display {
-    min-height: 36px;
-    padding: 8px 32px 8px 12px;
-    font-size: 13px;
-    border-radius: 6px;
+    min-height: 36px; padding: 8px 32px 8px 12px;
+    font-size: 13px; border-radius: 6px;
+  }
+
+  .filter-section-title {
+    font-size: 12px; color: #8e8f96; text-transform: uppercase;
+    letter-spacing: 0.6px; margin: 12px 0 6px; font-weight: 600;
   }
 
   .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
@@ -115,8 +120,21 @@
 
     <div class="entry">
       <h2>FILTERS</h2>
+
+      <div class="filter-section-title">DATE RANGE</div>
       <div class="filter-row">
-        <select id="filterMonth"><option value="">ALL MONTH</option></select>
+        <input id="filterFromDate" type="date" class="date-input" title="From Date">
+        <input id="filterToDate" type="date" class="date-input" title="To Date">
+      </div>
+
+      <div class="filter-section-title">MONTH RANGE</div>
+      <div class="filter-row">
+        <select id="filterFromMonth"><option value="">FROM MONTH</option></select>
+        <select id="filterToMonth"><option value="">TO MONTH</option></select>
+      </div>
+
+      <div class="filter-section-title">OTHER FILTERS</div>
+      <div class="filter-row">
         <select id="filterOperator"><option value="">ALL NAME</option></select>
         <select id="filterBuyer"><option value="">ALL BUYER</option></select>
         <select id="filterStyle"><option value="">ALL STYLE</option></select>
@@ -125,6 +143,7 @@
         <select id="filterFloor"><option value="">ALL FLOOR</option></select>
         <select id="filterTable"><option value="">ALL TABLE</option></select>
       </div>
+
       <div class="filter-buttons">
         <button class="btn-apply" onclick="applyFilters()">APPLY FILTERS</button>
         <button class="btn-clear" onclick="clearFilters()">CLEAR</button>
