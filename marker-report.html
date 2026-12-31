@@ -7,43 +7,78 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .report-header {
-    text-align: center; margin-bottom: 20px; padding: 20px;
+    text-align: center; margin-bottom: 18px; padding: 16px;
     background: #1a1b1f; border: 1px solid #2a2b30; border-radius: 12px;
   }
-  .report-header h1 { font-size: 22px; color: #fff; font-weight: 700; margin-bottom: 4px; }
-  .report-header p { font-size: 13px; color: #b8b8d0; margin-bottom: 4px; }
-  .report-header h2 { font-size: 16px; color: #4d8aea; margin-top: 10px; font-weight: 700; letter-spacing: 1px; }
+  .report-header h1 { font-size: 20px; color: #fff; font-weight: 700; margin-bottom: 2px; }
+  .report-header p { font-size: 12px; color: #b8b8d0; margin-bottom: 2px; }
+  .report-header h2 { font-size: 14px; color: #4d8aea; margin-top: 8px; font-weight: 700; letter-spacing: 1px; }
 
-  /* ===== FILTER ROW ===== */
-  .filter-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+  /* ===== COMPACT FILTER ROW ===== */
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
   .filter-row select,
   .filter-row input[type="date"],
   .filter-row input[type="month"] {
-    padding: 8px 12px; background: #121316; border: 1px solid #2a2b30;
-    border-radius: 6px; color: #fff; font-size: 13px; outline: none;
-    min-width: 130px; flex: 1;
+    padding: 6px 10px;
+    background: #121316;
+    border: 1px solid #2a2b30;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 12px;
+    outline: none;
+    height: 34px;
+    min-width: 0;
+    flex: 0 1 auto;
     color-scheme: dark;
+    text-transform: uppercase;
+  }
+  .filter-row input[type="date"] {
+    width: 140px;
+  }
+  .filter-row select {
+    min-width: 115px;
+    max-width: 170px;
   }
   .filter-row select:focus,
   .filter-row input:focus { border-color: #4d8aea; }
   .filter-row select option { background: #1a1b1f; color: #fff; }
 
-  /* Custom select in filter row */
-  .filter-row .cs-wrapper { flex: 1; min-width: 130px; }
+  /* Custom select in filter row (ছোট) */
+  .filter-row .cs-wrapper {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 115px;
+    max-width: 170px;
+  }
   .filter-row .cs-display {
-    min-height: 36px; padding: 8px 32px 8px 12px;
-    font-size: 13px; border-radius: 6px;
+    min-height: 34px;
+    height: 34px;
+    padding: 6px 28px 6px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+  }
+  .filter-row .cs-panel {
+    min-width: 150px;
+  }
+  .filter-row .cs-options {
+    max-height: 180px;
   }
 
   .filter-section-title {
-    font-size: 12px; color: #8e8f96; text-transform: uppercase;
-    letter-spacing: 0.6px; margin: 12px 0 6px; font-weight: 600;
+    font-size: 11px; color: #8e8f96; text-transform: uppercase;
+    letter-spacing: 0.6px; margin: 10px 0 4px; font-weight: 600;
   }
 
-  .filter-buttons { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+  .filter-buttons { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
   .filter-buttons button {
-    padding: 10px 22px; border: none; border-radius: 24px;
-    font-size: 14px; font-weight: 600; cursor: pointer;
+    padding: 8px 18px; border: none; border-radius: 20px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
   }
   .btn-apply { background: #4d8aea; color: #fff; }
   .btn-clear { background: #2a2b30; color: #b8b8d0; }
@@ -63,20 +98,6 @@
     text-align: center; white-space: nowrap;
   }
   .report-table tbody tr:hover { background: #1f2025; }
-
-  .report-stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px; margin-bottom: 20px;
-  }
-  .report-stat-card {
-    background: #1a1b1f; padding: 16px; border-radius: 10px;
-    border: 1px solid #2a2b30; border-left: 4px solid #4d8aea;
-  }
-  .report-stat-card h3 {
-    font-size: 11px; color: #8e8f96;
-    text-transform: uppercase; margin-bottom: 8px;
-  }
-  .report-stat-card h2 { font-size: 24px; color: #fff; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -88,8 +109,6 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-brand">MARKER <span>ERP</span></div>
     <nav class="sidebar-nav">
-      <a href="dashboard.html">DASHBOARD</a>
-
       <a class="has-submenu open" onclick="toggleSubmenu(this)">
         MARKER <span class="arrow">▶</span>
       </a>
@@ -123,8 +142,8 @@
 
       <div class="filter-section-title">DATE RANGE</div>
       <div class="filter-row">
-        <input id="filterFromDate" type="date" class="date-input" title="From Date">
-        <input id="filterToDate" type="date" class="date-input" title="To Date">
+        <input id="filterFromDate" type="date" title="From Date">
+        <input id="filterToDate" type="date" title="To Date">
       </div>
 
       <div class="filter-section-title">MONTH RANGE</div>
@@ -149,13 +168,6 @@
         <button class="btn-clear" onclick="clearFilters()">CLEAR</button>
         <button class="btn-pdf" onclick="exportReportPDF()">EXPORT PDF</button>
       </div>
-    </div>
-
-    <div class="report-stats">
-      <div class="report-stat-card"><h3>TOTAL ENTRIES</h3><h2 id="statEntries">0</h2></div>
-      <div class="report-stat-card"><h3>TOTAL MARKER PCS</h3><h2 id="statPcs">0</h2></div>
-      <div class="report-stat-card"><h3>AVG MARKER EFF.</h3><h2 id="statEff">0%</h2></div>
-      <div class="report-stat-card"><h3>TOTAL SAVE/OVER</h3><h2 id="statSaveOver">0</h2></div>
     </div>
 
     <div class="entry">
