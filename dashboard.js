@@ -2,28 +2,27 @@ import { auth, db } from "./firebase.js";
 import { signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// ================= AUTH =================
 onAuthStateChanged(auth, (user) => {
   if (user) {
-    document.getElementById("userRole").innerText = user.displayName || user.email || "Operator";
+    document.getElementById("userRole").innerText = user.displayName || user.email || "OPERATOR";
     loadDashboard();
   } else {
     window.location.href = "index.html";
   }
 });
 
-// ================= LOGOUT =================
 document.getElementById("logout").onclick = async () => {
   await signOut(auth);
   window.location.href = "index.html";
 };
 
-// ================= LOAD DASHBOARD =================
 async function loadDashboard() {
   const tbody = document.getElementById("recentTable");
 
   try {
-    const snap = await getDocs(query(collection(db, "markers"), orderBy("createdAt", "desc")));
+    const snap = await getDocs(
+      query(collection(db, "markers"), orderBy("createdAt", "asc"))
+    );
     const data = [];
     snap.forEach(docSnap => data.push({ id: docSnap.id, ...docSnap.data() }));
 
@@ -39,24 +38,24 @@ async function loadDashboard() {
     document.getElementById("statEff").innerText = avgEff + "%";
     document.getElementById("statSaveOver").innerText = totalSaveOver;
 
-    // ---- RECENT 8 ----
+    // ---- RECENT 8 (শেষ ৮টি, নতুন উপরে) ----
     tbody.innerHTML = "";
     if (data.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="8" style="padding:30px; text-align:center;">No marker entries yet</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="padding:30px; text-align:center;">NO MARKER ENTRIES YET</td></tr>';
       return;
     }
 
-    data.slice(0, 8).forEach((p, i) => {
+    data.slice(-8).reverse().forEach((p, i) => {
       const eff = Number(p.markerEfficiency) || 0;
       const effClass = eff >= 90 ? "high" : eff >= 75 ? "mid" : "low";
       tbody.innerHTML += `
         <tr>
           <td>${i + 1}</td>
           <td>${p.date || ""}</td>
-          <td>${p.operatorName || ""}</td>
-          <td>${p.srFull || ""}</td>
-          <td>${p.buyerName || ""}</td>
-          <td>${p.styleNo || ""}</td>
+          <td>${(p.operatorName || "").toUpperCase()}</td>
+          <td>${(p.srFull || "").toUpperCase()}</td>
+          <td>${(p.buyerName || "").toUpperCase()}</td>
+          <td>${(p.styleNo || "").toUpperCase()}</td>
           <td>${p.markerPcs || 0}</td>
           <td><span class="eff-pill ${effClass}">${eff ? eff + "%" : "0%"}</span></td>
         </tr>
@@ -64,6 +63,6 @@ async function loadDashboard() {
     });
   } catch (err) {
     console.error(err);
-    tbody.innerHTML = '<tr><td colspan="8" style="padding:30px; text-align:center; color:#e74c3c;">Failed to load data</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="padding:30px; text-align:center; color:#e74c3c;">FAILED TO LOAD DATA</td></tr>';
   }
 }
