@@ -104,6 +104,7 @@ async function loadDropdown(coll, selectId, valueField = "name", labelField = "n
   } catch (err) {
     console.error(coll + " load failed:", err);
   }
+  if (window.refreshCustomSelect) window.refreshCustomSelect(selectId);
 }
 
 async function loadAllDropdowns(selected = {}) {
