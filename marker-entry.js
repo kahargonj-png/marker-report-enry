@@ -56,6 +56,26 @@ function updateSRFull() {
 document.getElementById("srCompany").addEventListener("change", updateSRFull);
 document.getElementById("srNumberInput").addEventListener("input", updateSRFull);
 
+// ================= MARKER CONSUMPTION AUTO =================
+function updateMarkerConsumption() {
+  const length = parseFloat(document.getElementById("length").value) || 0;
+  const gsm = parseFloat(document.getElementById("gsm").value) || 0;
+  const dia = parseFloat(document.getElementById("dia").value) || 0;
+  const pcs = parseFloat(document.getElementById("markerPcs").value) || 0;
+  const mc = document.getElementById("markerConsumption");
+
+  if (length && gsm && dia && pcs) {
+    mc.value = ((length * gsm * dia) / (pcs * 1550)).toFixed(2);
+  } else {
+    mc.value = "";
+  }
+  updateSaveOver();
+}
+document.getElementById("length").addEventListener("input", updateMarkerConsumption);
+document.getElementById("gsm").addEventListener("input", updateMarkerConsumption);
+document.getElementById("dia").addEventListener("input", updateMarkerConsumption);
+document.getElementById("markerPcs").addEventListener("input", updateMarkerConsumption);
+
 // ================= SAVE/OVER AUTO =================
 function updateSaveOver() {
   const booking = parseFloat(document.getElementById("bookingConsumption").value) || 0;
@@ -64,7 +84,6 @@ function updateSaveOver() {
   saveOver.value = (booking && marker) ? (booking - marker).toFixed(2) : "";
 }
 document.getElementById("bookingConsumption").addEventListener("input", updateSaveOver);
-document.getElementById("markerConsumption").addEventListener("input", updateSaveOver);
 
 // ================= LOAD DROPDOWN =================
 async function loadDropdown(coll, selectId, valueField = "name", labelField = "name", selected = "") {
