@@ -5,6 +5,7 @@ import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/fir
 let allData = [];
 let filteredData = [];
 
+// ================= USER CHECK =================
 onAuthStateChanged(auth, (user) => {
   if (user) {
     document.getElementById("userRole").innerText = user.displayName || user.email || "OPERATOR";
@@ -14,17 +15,20 @@ onAuthStateChanged(auth, (user) => {
   }
 });
 
+// ================= LOGOUT =================
 document.getElementById("logout").onclick = async () => {
   await signOut(auth);
   window.location.href = "index.html";
 };
 
+// ================= INIT =================
 async function initReport() {
   await loadAllData();
   populateFilters();
   resetStats();
 }
 
+// ================= LOAD DATA =================
 async function loadAllData() {
   try {
     const snapshot = await getDocs(
@@ -40,6 +44,7 @@ async function loadAllData() {
   }
 }
 
+// ================= POPULATE FILTERS =================
 function populateFilters() {
   const fields = [
     { id: "filterMonth", key: "month" },
@@ -54,12 +59,18 @@ function populateFilters() {
 
   fields.forEach(({ id, key }) => {
     const sel = document.getElementById(id);
-    const values = [...new Set(allData.map(i => (i[key] || "").toString().trim().toUpperCase()).filter(Boolean))].sort();
+    const values = [...new Set(
+      allData.map(i => (i[key] || "").toString().trim().toUpperCase()).filter(Boolean)
+    )].sort();
+
     sel.innerHTML = `<option value="">ALL</option>` +
       values.map(v => `<option value="${v}">${v}</option>`).join("");
+
+    if (window.refreshCustomSelect) window.refreshCustomSelect(id);
   });
 }
 
+// ================= APPLY FILTERS =================
 window.applyFilters = function () {
   const fMonth = document.getElementById("filterMonth").value;
   const fOperator = document.getElementById("filterOperator").value;
@@ -85,10 +96,12 @@ window.applyFilters = function () {
   renderReport();
 };
 
+// ================= CLEAR FILTERS =================
 window.clearFilters = function () {
   ["filterMonth","filterOperator","filterBuyer","filterStyle",
    "filterItem","filterColour","filterFloor","filterTable"].forEach(id => {
     document.getElementById(id).value = "";
+    if (window.refreshCustomSelect) window.refreshCustomSelect(id);
   });
   filteredData = [];
   document.getElementById("reportTable").innerHTML =
@@ -96,6 +109,7 @@ window.clearFilters = function () {
   resetStats();
 };
 
+// ================= RESET STATS =================
 function resetStats() {
   document.getElementById("statEntries").innerText = 0;
   document.getElementById("statPcs").innerText = 0;
@@ -103,6 +117,7 @@ function resetStats() {
   document.getElementById("statSaveOver").innerText = 0;
 }
 
+// ================= RENDER REPORT =================
 function renderReport() {
   const tbody = document.getElementById("reportTable");
   tbody.innerHTML = "";
@@ -155,6 +170,7 @@ function renderReport() {
   tbody.innerHTML = html;
 }
 
+// ================= EXPORT PDF =================
 window.exportReportPDF = function () {
   if (filteredData.length === 0) {
     showToast("APPLY FILTERS FIRST TO EXPORT", "error");
