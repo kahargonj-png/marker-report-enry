@@ -56,17 +56,17 @@ function updateSRFull() {
 document.getElementById("srCompany").addEventListener("change", updateSRFull);
 document.getElementById("srNumberInput").addEventListener("input", updateSRFull);
 
-// ================= MARKER CONSUMPTION AUTO =================
-// Formula: Length × Dia(Width) × GSM ÷ 48055.47 ÷ 36 ÷ Marker PCS × 12
+// ================= MARKER CONSUMPTION AUTO (Excel Formula) =================
+// Formula: Length × Dia × GSM ÷ 10000000 ÷ Marker PCS × 12
 function updateMarkerConsumption() {
   const length = parseFloat(document.getElementById("length").value) || 0;
-  const width = parseFloat(document.getElementById("dia").value) || 0; // DIA = WIDTH
+  const dia = parseFloat(document.getElementById("dia").value) || 0;
   const gsm = parseFloat(document.getElementById("gsm").value) || 0;
   const pcs = parseFloat(document.getElementById("markerPcs").value) || 0;
   const mc = document.getElementById("markerConsumption");
 
-  if (length && width && gsm && pcs) {
-    const result = (length * width * gsm) / 48055.47 / 36 / pcs * 12;
+  if (length && dia && gsm && pcs) {
+    const result = (length * dia * gsm) / 10000000 / pcs * 12;
     mc.value = result.toFixed(2);
   } else {
     mc.value = "";
