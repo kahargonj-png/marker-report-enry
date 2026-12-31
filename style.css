@@ -94,6 +94,32 @@ body {
   border-left-color: #4d8aea;
 }
 
+/* Submenu */
+.sidebar-nav a.has-submenu {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sidebar-nav a.has-submenu .arrow {
+  transition: transform 0.2s;
+  font-size: 12px;
+}
+.sidebar-nav a.has-submenu.open .arrow { transform: rotate(90deg); }
+.submenu {
+  display: none;
+  background: #16171b;
+  border-left: 3px solid #4d8aea;
+}
+.submenu.open { display: block; }
+.submenu a {
+  padding: 11px 25px 11px 45px;
+  font-size: 14px;
+  color: #8e8f96;
+  border-left: none;
+}
+.submenu a:hover { background: #232429; color: #fff; }
+.submenu a.active { background: #232429; color: #fff; border-left: none; }
+
 .sidebar-footer {
   border-top: 1px solid #2a2b30;
   padding: 18px 25px;
@@ -354,11 +380,6 @@ td:last-child { white-space: nowrap; }
 .section { display: none; }
 .section.active { display: block; }
 
-/* ===== BUYER-WISE SUMMARY ===== */
-.buyer-table th, .buyer-table td { padding: 12px 10px; }
-.buyer-table td:first-child { font-weight: 600; color: #fff; }
-.buyer-table .qty-cell { color: #2ecc71; font-weight: 700; }
-
 /* ===== MOBILE ===== */
 @media (max-width: 900px) {
   .sidebar { transform: translateX(-100%); }
@@ -506,6 +527,8 @@ select {
   background-position: right 14px center;
   background-size: 16px;
   padding-right: 40px;
+  max-height: 180px;
+  overflow-y: auto;
 }
 select:focus {
   border-color: #4d8aea;
@@ -514,6 +537,9 @@ select:focus {
 select option {
   background: #1a1b1f;
   color: #ffffff;
+}
+select option:hover {
+  background: #4d8aea;
 }
 
 /* ===== DATE INPUT — CALENDAR ICON WHITE ===== */
@@ -552,6 +578,16 @@ select option {
 }
 @media (max-width: 700px) {
   #reportArea .report-total { flex-direction: column; gap: 8px; }
+}
+
+/* ===== UPPERCASE INPUT ===== */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  text-transform: uppercase;
+}
+.form-group input::placeholder {
+  text-transform: none;
 }
 
 /* ===== RATIO & FLOOR BOX ===== */
