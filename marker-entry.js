@@ -56,7 +56,7 @@ function updateSRFull() {
 document.getElementById("srCompany").addEventListener("change", updateSRFull);
 document.getElementById("srNumberInput").addEventListener("input", updateSRFull);
 
-// ================= MARKER CONSUMPTION AUTO (Excel Formula) =================
+// ================= MARKER CONSUMPTION AUTO =================
 // Formula: Length × Dia × GSM ÷ 10000000 ÷ Marker PCS × 12
 function updateMarkerConsumption() {
   const length = parseFloat(document.getElementById("length").value) || 0;
@@ -118,20 +118,32 @@ async function loadAllDropdowns(selected = {}) {
   await loadDropdown("tables", "tableNo", "name", "name", selected.tableNo || "");
 }
 
-// ================= LOAD STYLE SUGGESTIONS =================
+// ================= LOAD STYLE & COLOUR SUGGESTIONS =================
 async function loadStyleSuggestions() {
-  const dataList = document.getElementById("styleList");
-  if (!dataList) return;
+  const styleList = document.getElementById("styleList");
+  const colourList = document.getElementById("colourList");
+
   try {
     const snap = await getDocs(collection(db, "markers"));
     const styles = new Set();
+    const colours = new Set();
+
     snap.forEach(docSnap => {
-      const s = (docSnap.data().styleNo || "").toString().trim().toUpperCase();
+      const d = docSnap.data();
+      const s = (d.styleNo || "").toString().trim().toUpperCase();
+      const c = (d.colour || "").toString().trim().toUpperCase();
       if (s) styles.add(s);
+      if (c) colours.add(c);
     });
-    dataList.innerHTML = [...styles].sort().map(s => `<option value="${s}"></option>`).join("");
+
+    if (styleList) {
+      styleList.innerHTML = [...styles].sort().map(s => `<option value="${s}"></option>`).join("");
+    }
+    if (colourList) {
+      colourList.innerHTML = [...colours].sort().map(c => `<option value="${c}"></option>`).join("");
+    }
   } catch (err) {
-    console.error("Style load failed:", err);
+    console.error("Suggestion load failed:", err);
   }
 }
 
